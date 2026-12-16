@@ -1,0 +1,54 @@
+import {readFileSync, writeFileSync, mkdirSync, copyFileSync,statSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {fileURLToPath} from 'node:url'
+
+process.chdir(fileURLToPath(new URL('.',import.meta.url)))
+const read=path=>readFileSync(path,'utf8')
+const {file,version,size,sha256}=JSON.parse(read('release.json'))
+// The Windows exe is published as a GitHub Release asset, not committed to this repo.
+const RELEASE_BASE='https://github.com/jungdae/md-studio-desktop/releases/download/v'+version+'/'
+const downloadUrl=RELEASE_BASE+file
+const shaUrl=RELEASE_BASE+file+'.sha256'
+if(!/^\d+\.\d+\.\d+$/.test(version)||file!=='MD-Studio-'+version+'-Portable.exe')throw Error('Invalid release filename')
+
+for(const dir of ['assets','guide','download'])mkdirSync('dist/'+dir,{recursive:true})
+const assets=['logo-primary.svg','logo-reverse.svg','symbol-primary.svg','pretendard.woff2','pretendard-license.txt',
+  '01-editor.png','03-split.png','04-dark.png','05-templates.png','06-print.png','08-table.png','09-compare.png']
+for(const name of assets)copyFileSync('assets/'+name,'dist/assets/'+name)
+for(const name of ['site.css','site.js'])copyFileSync(name,'dist/'+name)
+writeFileSync('dist/download/'+file+'.sha256',sha256+'  '+file+'\n')
+
+const symbols={
+  arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  external:'<path d="M6 18 18 6M7 6h11v11"/>',
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  book:'<path d="M12 6c-3-2-6-2.7-10-1v14c4-1.7 7-1 10 1 3-2 6-2.7 10-1V5c-4-1.7-7-1-10 1zm0 0v14"/>',
+  windows:'<path fill="currentColor" stroke="none" d="M2 2h9.3v9.3H2zm10.7 0H22v9.3h-9.3zM2 12.7h9.3V22H2zm10.7 0H22V22h-9.3z"/>',
+  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+  close:'<path d="m5 5 14 14M19 5 5 19"/>',
+  pen:'<path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1 1-6ZM14 5l5 5M4 15l5 5"/>',
+  split:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',
+  moon:'<path d="M20.8 13.7A9 9 0 0 1 10.3 3.2a9 9 0 1 0 10.5 10.5Z"/>',
+  print:'<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zm12-2h.1"/>',
+  zoom:'<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/>'
+}
+const header=read('header.html'),footer=read('footer.html')
+const vars={file,version,sha256,size:(size/1048576).toFixed(1),bytes:size.toLocaleString('en-US')}
+for(const page of ['index.html','guide/index.html']){
+  const html=read(page).replace('<!--HEADER-->',header).replace('<!--FOOTER-->',footer)
+    .replace('</head>','<link rel="icon" href="/assets/symbol-primary.svg" type="image/svg+xml">\n  <link rel="preload" href="/assets/pretendard.woff2" as="font" type="font/woff2" crossorigin>\n</head>')
+    .replaceAll('href="/download/{{file}}"','href="'+downloadUrl+'"')
+    .replaceAll('href="/download/{{file}}.sha256"','href="'+shaUrl+'"')
+    .replace(/{{(\w+)}}/g,(_,key)=>{
+      if(Object.hasOwn(vars,key))return vars[key]
+      if(!Object.hasOwn(symbols,key))throw Error('Unknown icon '+key)
+      return '<svg class="icon icon-'+key+'" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">'+symbols[key]+'</svg>'
+    })
+  for(const [,asset] of html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g)){
+    if(!assets.includes(asset))throw Error('Unpublished asset '+asset)
+  }
+  writeFileSync('dist/'+page,html)
+}
+console.log('MD Studio website built; downloads point to '+downloadUrl)
+

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>사용자 가이드 · MD Studio Desktop</title>
+  <meta name="description" content="Windows에서 MD Studio로 첫 회의록을 만들어 보세요. 직접 편집과 분할 화면, 표와 그림, 문서 복구, A4 인쇄와 PDF·한글·Word 내보내기를 안내합니다.">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+</head>
+<body class="guide-page">
+  <!--HEADER-->
+  <main id="main" class="guide-layout">
+    <aside class="guide-nav">
+      <nav aria-label="사용자 가이드 목차">
+        <a href="#start">처음 시작하기</a>
+        <a href="#edit">직접 편집과 분할 화면</a>
+        <a href="#table">표와 그림</a>
+        <a href="#save">저장과 복구</a>
+        <a href="#settings">환경 설정과 양식</a>
+        <a href="#print">인쇄와 내보내기</a>
+        <a href="#shortcuts">단축키</a>
+        <a href="#faq">자주 묻는 질문</a>
+      </nav>
+    </aside>
+    <article class="guide-content">
+      <h1>사용자 가이드</h1>
+      <p>MD Studio Desktop {{version}}로 회의록 한 장을 작성해 보세요. 담당자와 기한을 표로 정리한 뒤 편집용 원본을 저장하고, 공유할 PDF까지 만들 수 있습니다.</p>
+
+      <section id="start">
+        <h2>처음 시작하기</h2>
+        <p>Windows 64비트(x64)용 프로그램입니다. 실행 파일 하나로 설치 없이 사용할 수 있습니다.</p>
+        <a class="btn primary" href="/#download">Windows용 다운로드</a>
+        <ol>
+          <li><code>{{file}}</code>를 PC의 로컬 폴더에 저장합니다.</li>
+          <li>파일을 두 번 클릭해 엽니다. 창 제목 끝에 <strong>MD Studio {{version}}</strong>이 표시되는지 확인하세요.</li>
+          <li><strong>파일 → 양식으로 새 문서 → 회의록</strong>을 선택하고 일시, 장소, 참석자를 채웁니다. 기존 문서는 <kbd>Ctrl</kbd> + <kbd>O</kbd>로 엽니다.</li>
+        </ol>
+        <details>
+          <summary>Windows에서 게시자를 확인할 수 없다고 표시되나요?</summary>
+          <p>이 버전에는 코드 서명이 없습니다. 실행 전에 다운로드 출처와 파일의 SHA-256 값을 확인하세요. 파일을 저장한 폴더에서 PowerShell을 열고 아래 명령을 실행합니다.</p>
+          <pre><code>Get-FileHash .\{{file}} -Algorithm SHA256</code></pre>
+          <p>결과의 <strong>Hash</strong> 값이 아래 64자리와 일치해야 합니다. 영문 대소문자는 구분하지 않습니다.</p>
+          <p><code>{{sha256}}</code></p>
+          <p>값이 다르거나 출처가 확실하지 않으면 실행하지 마세요. 회사나 학교 PC에서 실행이 제한되면 담당자에게 문의하세요.</p>
+        </details>
+      </section>
+
+      <section id="edit">
+        <h2>직접 편집과 분할 화면</h2>
+        <p>창 오른쪽 아래에서 편집 방식을 바꿀 수 있습니다. 같은 문서를 열어 둔 채 두 화면을 오가며 작업하세요.</p>
+        <h3>화면에서 바로 고치기</h3>
+        <p><strong>직접 편집</strong>에서 고칠 문장을 클릭하고 입력합니다. ‘결정 사항’ 문단에 커서를 놓고 도구 모음의 <strong>스타일 → 제목 2</strong>를 선택하세요. 왼쪽 목차에 제목이 추가됩니다.</p>
+        <p>실행할 일을 한 줄씩 적고 <strong>서식 → 체크리스트</strong>를 선택하면 완료 여부를 표시할 수 있습니다. 글자 크기나 색을 바꾸려면 해당 글자를 먼저 선택하세요.</p>
+        <h3>Markdown 원문 확인하기</h3>
+        <p><strong>분할</strong>을 선택하면 왼쪽에서 원문을 수정하고 오른쪽에서 결과를 확인할 수 있습니다. 예를 들어 왼쪽에 <code>## 결정 사항</code>을 입력하면 오른쪽에 두 번째 단계 제목이 나타납니다.</p>
+        <figure>
+          <img src="/assets/03-split.png" width="1709" height="974" loading="lazy" decoding="async" alt="분할 화면 왼쪽의 Markdown 원문과 오른쪽에 제목, 인용문, 표가 적용된 미리보기">
+          <figcaption>원문의 기호가 어떻게 표시되는지 양쪽에서 비교할 수 있습니다.</figcaption>
+        </figure>
+      </section>
+
+      <section id="table">
+        <h2>표와 그림</h2>
+        <h3>담당자와 기한 정리하기</h3>
+        <ol>
+          <li>직접 편집에서 빈 문단을 클릭하고 <strong>삽입 → 표 삽입</strong>을 선택합니다.</li>
+          <li>행 수를 3, 열 수를 3으로 정합니다. 첫 행에 ‘할 일’, ‘담당자’, ‘기한’을 쓰고 아래 두 행에 내용을 채웁니다.</li>
+          <li>셀을 오른쪽 클릭하고 <strong>표 및 셀 속성</strong>을 엽니다. 머리글 배경과 테두리를 정한 뒤 <strong>적용</strong>을 누릅니다. 열 너비는 셀 경계를 끌어 조절합니다.</li>
+        </ol>
+        <figure>
+          <img src="/assets/08-table.png" width="1709" height="974" loading="lazy" decoding="async" alt="표 및 셀 속성 창의 표 디자인, 머리글 배경, 셀 정렬과 열 너비 설정">
+          <figcaption>긴 표는 ‘용지 폭에 맞춤’을 선택하고 인쇄 미리보기에서 확인하세요.</figcaption>
+        </figure>
+        <p><strong>Excel 표 가져오기</strong>도 가능합니다. 2행 2열 이상의 직사각형 범위를 복사한 뒤 직접 편집의 빈 문단에 붙여 넣으세요. 첫 행에 열 이름을 넣어 두면 편합니다. 한 번에 최대 25,000셀을 지원합니다.</p>
+        <h3>사진과 화면 캡처 넣기</h3>
+        <p><strong>삽입 → 그림 삽입</strong>에서 파일을 고르거나 캡처한 그림을 붙여 넣습니다. 그림 모서리를 끌어 크기를 바꾸세요. 그림은 문서 안에 저장되므로 원본 파일을 따로 보낼 필요가 없습니다.</p>
+        <p>PNG, JPEG, GIF, WebP를 지원하며 파일당 최대 8 MiB입니다. 새 그림은 정지 이미지로 저장됩니다. GIF는 첫 프레임만 사용하며 APNG와 움직이는 WebP는 지원하지 않습니다.</p>
+      </section>
+
+      <section id="save">
+        <h2>저장과 복구</h2>
+        <p><kbd>Ctrl</kbd> + <kbd>S</kbd>로 저장합니다. 처음 저장할 때는 다음에 어디서 편집할지에 따라 형식을 고르세요.</p>
+        <ul>
+          <li><strong>파일 → Markdown으로 저장</strong>을 선택하면 다른 편집기에서도 열 수 있는 UTF-8 텍스트 파일(<code>.md</code>)을 만듭니다.</li>
+          <li><strong>파일 → MD Studio로 저장</strong>을 선택하면 표 너비, 글자색, 그림 크기, 용지 설정까지 담은 전용 파일(<code>.mdstudio</code>)을 만듭니다.</li>
+        </ul>
+        <h3>창이 갑자기 닫혔을 때</h3>
+        <p>다시 실행하고 <strong>도구 → 임시 문서 복구</strong>에서 문서 이름과 시간을 확인하세요. 복구본이 새 탭에 열리면 내용을 확인하고 <strong>다른 이름으로 저장</strong>하세요.</p>
+        <p>기본 설정에서는 30초마다, 또는 다른 창으로 이동할 때 수정 내용을 임시 파일에 기록합니다. 원본 파일은 직접 저장해야 갱신됩니다. 변경을 버리고 닫으면 해당 임시 파일도 삭제됩니다.</p>
+        <h3>저장하기 전 상태로 돌아가려면</h3>
+        <p>원본을 열고 <strong>편집 → 이전 버전 보기</strong>에서 날짜를 고르세요. <strong>비교</strong>로 달라진 부분을 확인하고 <strong>사본 열기</strong>로 원하는 버전을 새 탭에 엽니다. 기본적으로 문서별 이전 버전을 10개까지 보관합니다.</p>
+      </section>
+
+      <section id="settings">
+        <h2>환경 설정과 양식</h2>
+        <p>지금 열어 둔 문서만 바꾸려면 <strong>서식 → 현재 문서 서식</strong>에서 설정하고 <strong>적용</strong>을 누릅니다. 앞으로 만들 문서의 글꼴, 표 색상, 용지와 여백은 <strong>설정 → 환경 설정</strong>에서 정하고 <strong>설정 저장</strong>을 누르세요.</p>
+        <h3>우리 팀 회의록을 기본 양식으로 만들기</h3>
+        <ol>
+          <li>반복해서 쓸 제목과 항목을 남기고 실제 참석자 이름과 회의 내용은 지웁니다.</li>
+          <li><strong>설정 → 양식 관리 → 현재 문서 가져오기</strong>를 선택합니다.</li>
+          <li>‘주간 회의록’처럼 새 이름을 입력하고 <strong>등록 및 기본 지정</strong>을 누른 뒤 <strong>설정 저장</strong>을 누릅니다.</li>
+          <li><kbd>Ctrl</kbd> + <kbd>N</kbd>으로 새 문서를 열어 양식을 확인합니다.</li>
+        </ol>
+        <p>양식에는 Markdown 본문이 들어갑니다. 표 너비나 개별 글자색까지 그대로 재사용하려면 <code>.mdstudio</code> 원본을 열어 다른 이름으로 저장하세요.</p>
+      </section>
+
+      <section id="print">
+        <h2>인쇄와 내보내기</h2>
+        <h3>A4 한 장에 맞춰 출력하기</h3>
+        <ol>
+          <li><strong>서식 → 현재 문서 서식 → 용지</strong>에서 A4를 선택하고 방향과 여백을 정합니다. 가로로 긴 표가 있으면 가로 방향도 확인해 보세요.</li>
+          <li><kbd>Ctrl</kbd> + <kbd>P</kbd>로 미리보기를 엽니다. 두 장에 걸친다면 <strong>닫기</strong>를 누르고 여백, 본문 크기, 줄 간격을 조정합니다.</li>
+          <li>쪽 수와 표의 끝부분까지 확인하고 <strong>인쇄</strong> 또는 <strong>PDF 저장</strong>을 선택합니다. 종이에 출력할 때는 프린터 설정의 용지 크기도 A4로 맞추세요.</li>
+        </ol>
+        <figure>
+          <img src="/assets/06-print.png" width="1709" height="974" loading="lazy" decoding="async" alt="A4 용지에 놓인 문서와 위쪽의 페이지 이동, PDF 저장, 인쇄 버튼">
+          <figcaption>새 쪽에서 시작할 문단 앞에 커서를 두고 Ctrl + Enter를 눌러 쪽을 나눌 수 있습니다.</figcaption>
+        </figure>
+        <h3>한글이나 Word에서 이어서 편집하기</h3>
+        <p><strong>파일 → 한글 문서로 내보내기</strong>는 <code>.hwpx</code>를, <strong>파일 → Word 문서로 내보내기</strong>는 <code>.docx</code>를 만듭니다. 일부 서식과 쪽 배치가 달라질 수 있고 구성도와 수식은 원문 코드로 들어갑니다. 인쇄 미리보기의 모양을 유지해 공유하려면 PDF를 선택하세요.</p>
+      </section>
+
+      <section id="shortcuts">
+        <h2>단축키</h2>
+        <p>기본 단축키는 <strong>설정 → 단축키 설정</strong>에서 바꿀 수 있습니다.</p>
+        <table>
+          <thead><tr><th scope="col">작업</th><th scope="col">기본 키</th></tr></thead>
+          <tbody>
+            <tr><td>새 문서</td><td><kbd>Ctrl</kbd> + <kbd>N</kbd></td></tr>
+            <tr><td>열기</td><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td></tr>
+            <tr><td>저장</td><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td></tr>
+            <tr><td>다른 이름으로 저장</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></td></tr>
+            <tr><td>실행 취소</td><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td></tr>
+            <tr><td>다시 실행</td><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td></tr>
+            <tr><td>찾기</td><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td></tr>
+            <tr><td>찾기 및 바꾸기</td><td><kbd>Ctrl</kbd> + <kbd>H</kbd></td></tr>
+            <tr><td>링크 삽입</td><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td></tr>
+            <tr><td>다음 탭</td><td><kbd>Ctrl</kbd> + <kbd>Tab</kbd></td></tr>
+            <tr><td>쪽 나누기</td><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td></tr>
+            <tr><td>인쇄 미리보기</td><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td></tr>
+            <tr><td>집중 모드</td><td><kbd>F10</kbd></td></tr>
+            <tr><td>전체 화면</td><td><kbd>F11</kbd></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="faq">
+        <h2>자주 묻는 질문</h2>
+        <details>
+          <summary>인터넷 없이도 쓸 수 있나요?</summary>
+          <p>다운로드를 마치면 PC에서 문서를 작성하고 저장하거나 PDF로 내보낼 수 있습니다. 선택 기능인 AI 작성 도우미를 쓰려면 같은 PC에 Ollama와 로컬 모델을 따로 준비해야 합니다.</p>
+        </details>
+        <details>
+          <summary>파일이 열리지 않아요.</summary>
+          <p>로컬 드라이브에 저장한 <code>.md</code>, <code>.markdown</code>, <code>.mdstudio</code> 파일인지 확인하세요. 네트워크 공유 경로와 바로 가기는 열 수 없습니다. Markdown 본문은 UTF-8로 저장한 32 MiB 이하, 최대 10만 줄까지 지원합니다. 전용 문서는 최대 36 MiB입니다.</p>
+          <p>실행 파일 링크나 실행 가능한 HTML이 있으면 열기 또는 저장이 제한될 수 있습니다. 개발 문서에서 예시로 보여 줄 코드는 코드 블록에 넣어 주세요.</p>
+        </details>
+        <details>
+          <summary>웹에서 복사한 서식이나 그림이 사라졌어요.</summary>
+          <p>외부 앱에서 복사한 내용은 주로 일반 텍스트로 붙여 넣습니다. 외부 주소의 그림을 자동으로 불러오지 않으므로 직접 준비한 그림을 <strong>삽입 → 그림 삽입</strong>에서 선택하세요.</p>
+        </details>
+        <details>
+          <summary>화면을 축소해도 인쇄 쪽 수가 줄지 않아요.</summary>
+          <p>오른쪽 아래 확대율은 화면에 보이는 크기만 바꿉니다. <strong>서식 → 현재 문서 서식</strong>에서 본문 크기나 여백을 바꾼 뒤 <kbd>Ctrl</kbd> + <kbd>P</kbd>로 실제 쪽 수를 확인하세요.</p>
+        </details>
+        <details>
+          <summary>다른 PC로 옮길 때 실행 파일만 복사하면 되나요?</summary>
+          <p>작성한 문서 파일도 따로 복사해야 합니다. 설정과 임시 복구본, 이전 버전은 해당 PC의 Windows 사용자 계정에 저장되며 실행 파일과 함께 이동하지 않습니다. 공유 PC에서는 암호화되지 않은 복구본과 사용자 양식에 민감한 정보를 남기지 마세요.</p>
+        </details>
+      </section>
+    </article>
+  </main>
+  <!--FOOTER-->
+</body>
+</html>
+

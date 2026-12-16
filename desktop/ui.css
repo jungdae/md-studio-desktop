@@ -1,0 +1,38 @@
+#editor .toastui-editor-defaultUI{border:0}
+#editor .toastui-editor-toolbar{display:none}
+#editor .toastui-editor-main{height:100%!important}
+#editor .toastui-editor-ww-container,#editor .toastui-editor-ww-container .mds-scroll{background:#e9ece9}
+#editor:not(.paper-layout) .toastui-editor-ww-container .ProseMirror{max-width:990px;margin:0 auto;min-height:100%;padding:44px 7%;background:white}
+#editor:not(.paper-layout) .toastui-editor-contents,#editor .toastui-editor-md-container .ProseMirror,#editor .toastui-editor-md-preview .toastui-editor-contents{font-size:var(--size);font-family:var(--font);line-height:var(--line)}
+#editor:not(.paper-layout) .toastui-editor-contents p,#editor .toastui-editor-md-preview p{line-height:var(--line)}
+#editor:not(.paper-layout) table th,#editor .toastui-editor-md-preview table th{background:var(--head);color:#211e19;font-weight:700}
+#editor .toastui-editor-contents table th *{color:inherit;font-weight:inherit}
+#editor .toastui-editor-contents{color:#202d30}
+#editor .toastui-editor-md-container{background:white}
+body.dark #editor .toastui-editor-ww-container,body.dark #editor .toastui-editor-ww-container .mds-scroll{background:#182022}
+body.dark #editor:not(.paper-layout) .toastui-editor-ww-container .ProseMirror,body.dark #editor .toastui-editor-md-container{filter:invert(.87) hue-rotate(180deg)}
+body.dark #editor:not(.paper-layout) .ProseMirror img,body.dark #editor .toastui-editor-md-container img{filter:invert(1) hue-rotate(180deg)}
+#editor .toastui-editor-main-container{height:100%}
+
+
+#editor .toastui-editor-md-container .ProseMirror{font-family:Consolas,"Malgun Gothic",monospace}
+#editor .toastui-editor-md-preview blockquote p{color:#526a68}
+#editor:not(.paper-layout) table th,#editor .toastui-editor-md-preview table th{color:var(--headInk,#211e19)}
+#app #panel button.active,#popup #panel button.active{background:var(--active);color:var(--accent)}
+.mds-form,.mds-menu{background:var(--paper);color:var(--ink);border-color:var(--lineColor)}
+.mds-form form>p{color:var(--muted)}
+.mds-form button[type=submit]{background:#135d58}
+.mds-form button:hover,.mds-menu button:hover{background:var(--hover)}
+.mds-fields input[type=checkbox]{accent-color:#135d58}
+#content .templateCard{justify-content:flex-start!important;padding:18px!important;font-weight:600!important}
+#content .templateCard svg{color:var(--accent)}
+body.dark .mds-sample{background:white;color:#212b2c}
+body.dark #editor.paper-layout .toastui-editor-ww-container .ProseMirror{color:#211f1c}
+#editor .toastui-editor-contents table th code{color:#3a3937}
+#editor .toastui-editor-md-container .toastui-editor-md-preview .toastui-editor-contents{padding-bottom:36px}
+#bar{overscroll-behavior:contain}
+#bar select{flex:none}
+.mds-fields :is(input:not([type=checkbox]),select,textarea){color:#211e19}
+@media(max-width:1150px){#bar button{padding:5px}#bar .sep{margin:0 3px}#bar{padding:0 8px}}
+@media(max-width:950px){#bar [data-cmd=quote],#bar [data-cmd=code],#bar [data-cmd=link],#bar [data-cmd=alignRight],#bar [data-cmd=alignCenter],#bar [data-cmd=alignLeft]{display:none}}
+

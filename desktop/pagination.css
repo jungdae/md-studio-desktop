@@ -1,0 +1,166 @@
+/* Keep all page decorations outside ProseMirror's managed document. */
+#editor.paper-layout .toastui-editor-ww-container .mds-scroll {
+  position:relative;
+  height:100%;
+  overflow:auto;
+  overflow-anchor:none;
+  padding:18px 0;
+  background:#e9e6e1;
+  isolation:isolate;
+}
+body.dark #editor.paper-layout .toastui-editor-ww-container .mds-scroll {background:#272729}
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror,
+#editor.paper-layout .mds-sheets {
+  box-sizing:border-box;
+  margin:0 auto;
+  zoom:var(--pg-zoom);
+  width:var(--pg-width);
+  max-width:none;
+}
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror {
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  z-index:1;
+  padding:var(--pg-margin);
+  height:auto;
+  min-height:var(--pg-all,var(--pg-height));
+  overflow:visible;
+  box-shadow:none;
+  background:transparent;
+  caret-color:#211f1c;
+}
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror > * {
+  flex:none;
+  min-width:0;
+}
+/* Collapsed table borders paint at the original row coordinates in Blink.
+   Separate cell edges follow the row when it moves to the next sheet. */
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror.toastui-editor-contents table {
+  border-collapse:separate;
+  border-spacing:0;
+  border:0;
+}
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror table :is(td,th) {
+  border-width:0 1px 1px 0;
+}
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror table tr>:first-child {border-left-width:1px}
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror table thead tr:first-child>th {border-top-width:1px}
+#editor.paper-layout .mds-sheets {
+  pointer-events:none;
+  user-select:none;
+  position:absolute;
+  z-index:0;
+  inset:18px 0 auto;
+  top:calc(18px / var(--pg-zoom));
+}
+.mds-sheet {
+  box-sizing:border-box;
+  background:white;
+  box-shadow:0 1px 6px #271d1326;
+  position:relative;
+  height:var(--pg-height);
+  color:#625d56;
+  font:9pt "맑은 고딕",sans-serif;
+  margin-bottom:20px;
+}
+.mds-sheet:last-child {margin-bottom:0}
+.mds-sheet > div {
+  position:absolute;
+  left:var(--pg-margin);
+  right:var(--pg-margin);
+  height:var(--pg-margin);
+  line-height:var(--pg-margin);
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.mds-sheet > div:nth-child(1) {top:0}
+.mds-sheet > div:nth-child(2) {bottom:0}
+.mds-sheet > div:nth-child(3) {bottom:0;text-align:right}
+.mds-sheet > div:nth-child(2):has(+div:not(:empty)) {right:calc(var(--pg-margin) + 27mm)}
+
+/* Shared print and paper typography; the printer never inherits screen zoom. */
+:is(#paper.toastui-editor-contents, #editor.paper-layout .toastui-editor-ww-container .ProseMirror) {
+  color:#211f1c;
+  font-family:var(--pg-font);
+  font-size:var(--pg-size);
+  line-height:var(--pg-line);
+  overflow-wrap:anywhere;
+  color-scheme:light;
+  & p {margin:0;color:inherit;line-height:var(--pg-line)}
+  & > p {margin:0 0 var(--pg-gap)}
+  & :is(h1,h2,h3,h4,h5,h6) {
+    line-height:1.35;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+    break-inside:avoid;
+    break-after:avoid;
+    margin:11pt 0 6pt;
+  }
+  & :is(h1,h2) {border-bottom:1px solid #cfcac4;padding-bottom:5pt}
+  & h1 {font-size:var(--pg-h1);color:var(--pg-c1)}
+  & h2 {font-size:var(--pg-h2);color:var(--pg-c2)}
+  & h3 {font-size:var(--pg-h3);color:var(--pg-c3)}
+  & h4 {font-size:var(--pg-h4);color:var(--pg-c4)}
+  & h5 {font-size:var(--pg-h5);color:var(--pg-c5)}
+  & h6 {font-size:var(--pg-h6);color:var(--pg-c6)}
+  & > :first-child {margin-top:0}
+  & table {
+    display:table;
+    margin:5pt 0 8pt;
+    border-collapse:collapse;
+    table-layout:fixed;
+    width:100%;
+    max-width:100%;
+    font-size:min(1em,12pt);
+    color:inherit;
+  }
+  & :is(th,td) {
+    box-sizing:border-box;
+    border:1px solid var(--pg-border);
+    padding:var(--pg-cell);
+    white-space:normal;
+    overflow-wrap:anywhere;
+    min-width:0;
+    height:auto;
+  }
+  & th {background:var(--pg-th);font-weight:700;color:var(--pg-ink)}
+  & :is(th,td) p {padding:0;color:inherit;font-weight:inherit}
+  & thead {display:table-header-group}
+  & tr {break-inside:avoid}
+  & :is(pre,code,pre *) {
+    white-space:pre-wrap;
+    word-break:break-all;
+    font:9.5pt/1.5 Consolas,"맑은 고딕",monospace;
+  }
+  & pre {background:#f3f3f3;padding:8pt}
+  & img, & .mds-media svg {
+    max-width:100%;
+    object-fit:contain;
+    max-height:calc(var(--pg-height) - var(--pg-margin)*2 - 14mm);
+    height:auto;
+    break-inside:avoid;
+  }
+  & blockquote {background:#f7f7f3;border-left:3pt solid #89572e;padding:4pt 10pt}
+  & blockquote p {color:#434343}
+  & a {color:#285582}
+}
+@media print {
+  html,body {display:block!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important;background:white!important}
+  body>*:not(#paper){display:none!important}
+  #paper.toastui-editor-contents {
+    display:block!important;
+    width:auto;
+    position:static;
+    margin:0;
+    padding:0;
+    zoom:1;
+    print-color-adjust:exact;
+    background:white;
+  }
+  #paper.toastui-editor-contents * {box-sizing:border-box}
+  #paper p {orphans:2;widows:2}
+  #paper .toastui-editor-ww-code-block:after,#paper .toastui-editor-ww-code-block-language,#paper .placeholder {display:none}
+  #paper .mds-break {display:block;break-before:page;height:0;margin:0;padding:0;border:none}
+}

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MD Studio · 브랜드 아이덴티티 가이드</title>
+<link rel="icon" href="symbol-primary.svg" type="image/svg+xml">
+<style>
+:root{--deep:#123e40;--cream:#fffcf4;--orange:#ffac68;--rust:#a74916;--ink:#151515;--line:#dadfda;--mute:#4c6361;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#e9eeeb;color:var(--deep);font:15px/1.75 "Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--rust)}
+a:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+img,svg{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,figure,ol{margin:0}
+h1,h2,h3{line-height:1.32;letter-spacing:-.045em}
+h1{font-size:clamp(30px,4.2vw,50px)}
+h2{font-size:clamp(23px,3vw,34px)}
+h3{font-size:19px}
+p{color:var(--mute)}
+small{font-size:12px}
+nav{max-width:1160px;margin:0 auto;display:flex;gap:26px;align-items:center;padding:20px 22px;font-size:14px}
+nav a{text-decoration:none}
+nav a:first-child{display:flex;align-items:center;gap:11px;font-weight:700;margin-right:auto}
+nav img{width:29px}
+main{max-width:1150px;padding:0 14px 1px;margin:auto}
+.sheet{padding:clamp(26px,5.9vw,72px);background:white;box-shadow:0 6px 20px #123e4008;margin-bottom:28px;display:flex;flex-direction:column;gap:clamp(32px,4.2vw,56px)}
+.folio,footer{display:flex;align-items:center;gap:14px;font:13px/1.5 var(--mono);letter-spacing:.075em}
+.folio:after{content:"";flex:1;background:var(--line);height:1px}
+.folio b{font-weight:400;color:var(--rust)}
+.folio span{order:2}
+footer{border-top:1px solid var(--line);padding-top:16px;justify-content:space-between;color:var(--mute);font-size:12px}
+footer a{text-decoration:none}
+.hero{display:grid;grid-template-columns:1.33fr 1fr;background:var(--cream);isolation:isolate}
+.brand{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10% 6% 10% 10%;gap:38px}
+.brand img{width:72%}
+.brand h1{font-size:clamp(29px,4vw,46px);line-height:1.32}
+.hero svg{width:100%;height:100%;object-fit:cover;background:var(--deep)}
+.eyebrow,.caption,dt,.quantity{font:13px/1.6 var(--mono);letter-spacing:.06em}
+.eyebrow{color:var(--rust);margin-bottom:9px}
+.pair{display:grid;grid-template-columns:1fr 1.26fr;gap:6%;align-items:start}
+.pair p+p{margin-top:10px}
+.subhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:20px}
+.subhead span{font-size:13px;color:var(--mute)}
+.variants,.cells,.examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.variant{height:clamp(105px,12vw,145px);display:grid;place-items:center;background:var(--cream);padding:12%}
+.variant.reverse{background:var(--deep)}
+.variant.mono{background:#f1f2f1}
+figcaption{margin-top:11px;color:var(--mute);font-size:13px}
+figcaption b{display:block;font-size:15px;color:var(--deep);margin-bottom:3px}
+.measure{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:5%}
+.measure figure{background:var(--cream);padding:9% 12%}
+.boundary{position:relative;outline:1px solid #ad7653;padding:5.75%;background:#ffac6833}
+.boundary img{outline:1px dashed #a74916a6;background:var(--cream)}
+.boundary span{position:absolute;font:13px var(--mono);color:var(--rust);top:4%;left:2%}
+.quantity{color:var(--rust);margin-bottom:7px}
+.measure p{font-size:14px;margin-top:12px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+td,th{padding:10px 6px;border-bottom:1px solid var(--line)}
+tr :first-child{padding-left:0}
+tr :last-child{padding-right:0}
+th{font-weight:600}
+.measure table{margin-top:12px;font-variant-numeric:tabular-nums}
+.palette{display:grid;grid-template-columns:1.35fr 1.15fr 1fr 1fr 1fr}
+.swatch{display:flex;flex-direction:column;justify-content:space-between;min-height:125px;padding:15px;font-size:14px}
+.swatch span{font:14px var(--mono)}
+.swatch:nth-child(1){background:var(--deep);color:var(--cream)}
+.swatch:nth-child(2){background:var(--cream)}
+.swatch:nth-child(3){background:var(--orange)}
+.swatch:nth-child(4){background:var(--rust);color:white}
+.swatch:nth-child(5){background:var(--ink);color:white}
+.detail{margin-top:12px;font-size:14px}
+.samples{border-top:1px solid var(--line)}
+.type{display:grid;grid-template-columns:1.7fr 1fr;gap:6%;align-items:center;border-bottom:1px solid var(--line);padding:14px 0}
+.type small{color:var(--mute);font-size:13px}
+.type strong{font:bold 28px/1.3 "Malgun Gothic",sans-serif}
+.type p{font:15px/1.75 "Malgun Gothic",sans-serif;color:var(--deep)}
+.type code{font:16px/1.6 var(--mono)}
+.examples{grid-template-columns:1.2fr 1fr}
+.stage{height:234px;background:#eff2ef;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding:0 8%}
+.window,.report{width:100%;background:white;box-shadow:0 10px 24px #123e4014;text-align:left}
+.bar{background:var(--deep);color:white;display:flex;align-items:center;gap:8px;font-size:12px;padding:10px 14px;border-radius:7px 7px 0 0}
+.bar img{width:22px}
+.bar span{margin-left:auto;letter-spacing:.15em}
+.bar+div{border-bottom:1px solid var(--line);font-size:11px;word-spacing:9px;padding:5px 14px}
+.preview{padding:20px;font-size:17px;font-weight:bold}
+.lines{height:48px;background:repeating-linear-gradient(#dce3df 0 3px,transparent 3px 13px);margin-top:14px}
+.stage.dark{background:var(--deep)}
+.report{width:78%;transform:translateY(12%) rotate(-5deg);height:225px;padding:9%;background:var(--cream)}
+.report img{width:52%;margin-bottom:22%}
+.report strong{font-size:20px;letter-spacing:-.03em}
+.report div{width:26%;height:3px;background:var(--orange);margin-top:12px}
+.rules{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.rules li{border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--mute)}
+.rules b{color:var(--deep);display:block;font-size:15px;margin-bottom:5px}
+.rules b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--orange)}
+.files a{font:14px var(--mono);display:inline-block;padding:5px 0;margin-right:14px}
+.files td{vertical-align:middle}
+.files th:not(:first-child){min-width:85px}
+.files td:last-child{min-width:85px}
+.files td{padding-top:7px;padding-bottom:7px}
+@media(max-width:760px){
+ body{font-size:14px}
+ nav{gap:12px;padding:14px;font-size:12px}
+ nav a:first-child span{display:none}
+ main{padding:0 8px}
+ .sheet{padding:25px 18px;gap:30px;margin-bottom:14px}
+ .hero,.pair,.measure,.examples,.type{grid-template-columns:1fr;gap:16px}
+ .hero{gap:0}
+ .brand{padding:9%;gap:30px}
+ .brand img{max-width:240px}
+ .hero svg{height:205px}
+ .folio,footer{font-size:10px;gap:6px}
+ .subhead{display:block;margin-bottom:14px}
+ .subhead span{display:block;margin-top:7px}
+ .variants,.rules{grid-template-columns:1fr;gap:16px}
+ .variants figure{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:center}
+ .variant{height:90px}
+ figcaption{margin-top:5px}
+ .palette{grid-template-columns:repeat(2,1fr)}
+ .swatch{min-height:92px}
+ .swatch:last-child{grid-column:1/-1}
+ .type{gap:5px}
+ .type strong{font-size:22px}
+ .examples .stage{height:200px}
+ .report{height:200px}
+ .files table,.files a{font-size:12px}
+ .files a{margin-right:6px}
+ .files td,.files th{padding:7px 2px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:A4;margin:14mm 16mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ html,body{background:white;font-size:9.5pt}
+ main{max-width:none;padding:0}
+ nav,footer a{display:none}
+ .sheet{width:100%;min-height:264mm;gap:6mm;justify-content:space-between;margin:0;padding:0;box-shadow:none;break-after:page}
+ .sheet:last-child{break-after:auto}
+ section,figure,table{break-inside:avoid}
+ .hero{grid-template-columns:1.33fr 1fr}
+ .pair{grid-template-columns:1fr 1.26fr}
+ .measure{grid-template-columns:1.25fr 1fr}
+ .variants,.rules{grid-template-columns:repeat(3,1fr)}
+ .variants figure{display:block}
+ .hero svg{height:100%}
+ .examples{grid-template-columns:1.2fr 1fr}
+ .type{grid-template-columns:1.7fr 1fr;padding:8px 0}
+ .palette{grid-template-columns:1.35fr 1.15fr 1fr 1fr 1fr}
+ .swatch:last-child{grid-column:auto}
+ .folio,footer,.eyebrow,.quantity{font-size:8pt}
+ .brand{gap:20px}
+ .brand h1{font-size:24pt}
+ h1{font-size:23pt}
+ h2{font-size:17pt}
+ h3{font-size:13pt}
+ .subhead{display:flex;margin-bottom:10px}
+ .subhead span,.type small,figcaption,.files a,.files table,table,.rules li,.measure p,.detail{font-size:8.5pt}
+ .type strong{font-size:15pt}
+ .type p,.type code,figcaption b,.rules b{font-size:10pt}
+ .swatch{min-height:26mm;padding:10px;font-size:9pt}
+ .swatch span{font-size:9pt}
+ .variant{height:28mm;padding:9%}
+ .stage,.examples .stage{height:48mm}
+ .window,.report{box-shadow:none}
+ .report{height:47mm}
+ .report strong,.preview{font-size:12pt}
+ .report img{margin-bottom:14%}
+ .files td,.files th,td,th{padding:5px 2px}
+ .files a{padding:1px 0}
+ .lines{height:30px}
+ footer{padding-top:9px}
+}
+</style>
+</head>
+<body id="top">
+<nav aria-label="가이드 목차">
+<a href="#top"><img src="symbol-primary.svg" alt="MD Studio"><span>브랜드 가이드</span></a>
+<a href="#identity">아이덴티티</a>
+<a href="#system">디자인 규칙</a>
+<a href="#assets">적용과 파일</a>
+</nav>
+<main>
+<article class="sheet" id="identity">
+<div class="folio"><b>MD STUDIO</b> BRAND IDENTITY <span>01 / 03</span></div>
+<div class="hero">
+<div class="brand">
+<img src="logo-primary.svg" alt="MD Studio 로고" width="370" height="96">
+<div><div class="eyebrow">IDENTITY GUIDE</div><h1>문서를 펼치고<br>생각을 기록하다</h1></div>
+</div>
+<svg viewBox="0 0 400 370" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="guideGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#fffcf4" opacity=".13"/></pattern></defs>
+<rect width="400" height="370" fill="url(#guideGrid)"/>
+<g stroke="#fffcf4" stroke-width=".8" opacity=".42" fill="none">
+<path d="M0 76H400M0 276H400M72 0V370M328 0V370M200 0V370" stroke-dasharray="5 6"/>
+<path d="m62 76h20m-10-10v20m246 190h20m-10-10v20"/>
+</g>
+<g transform="translate(8 -16) scale(4)">
+<path fill="#fffcf4" d="M16 69V23l12 3 20 16 20-16 12-3v46l-13 4V44L48 59 29 44v29z"/>
+<path fill="#ffac68" d="M48 42l20-16 12-3v46l-13 4V44L48 59zM37 59l11 8 11-8v11l-11 8-11-8z"/>
+</g>
+</svg>
+</div>
+<section class="pair">
+<div><div class="eyebrow">01 / CONCEPT</div><h2>펼친 책 속의 M</h2></div>
+<div>
+<p>심볼은 펼친 책의 양쪽 페이지를 따라 알파벳 M을 그립니다. 왼쪽은 종이의 따뜻한 흰색, 오른쪽은 막 써 내려가는 글을 나타내는 살구색입니다.</p>
+<p>가운데의 작은 아래쪽 꺾쇠는 Markdown의 ‘down’을 가리킵니다. 위에서 아래로 이어지는 글의 흐름도 담았습니다.</p>
+</div>
+</section>
+<section>
+<div class="subhead"><h3>배경에 맞는 로고</h3><span>심볼과 영문 이름을 한 쌍으로 사용합니다.</span></div>
+<div class="variants">
+<figure><div class="variant"><img src="logo-primary.svg" alt="기본형 로고" width="370" height="96"></div>
+<figcaption><b>기본형</b>흰색이나 밝은 종이색 배경의 첫 선택입니다.</figcaption></figure>
+<figure><div class="variant reverse"><img src="logo-reverse.svg" alt="반전형 로고" width="370" height="96"></div>
+<figcaption><b>반전형</b>짙은 청록색 위에 놓으면 이름이 또렷하게 보입니다.</figcaption></figure>
+<figure><div class="variant mono"><img src="logo-mono.svg" alt="단색형 로고" width="370" height="96"></div>
+<figcaption><b>단색형</b>흑백 인쇄물과 복사할 문서에 사용합니다.</figcaption></figure>
+</div>
+</section>
+<footer><span>MD Studio · 브랜드 아이덴티티</span><a href="#system">디자인 규칙 ↓</a><span>01</span></footer>
+</article>
+<article class="sheet" id="system">
+<div class="folio"><b>MD STUDIO</b> VISUAL SYSTEM <span>02 / 03</span></div>
+<div><div class="eyebrow">02 / DESIGN RULES</div><h1>간격, 색상, 글꼴</h1></div>
+<section class="measure">
+<figure><div class="boundary"><span>X</span><img src="logo-primary.svg" alt="로고의 사방에 심볼 높이의 4분의 1만큼 여유 공간을 둔 예" width="370" height="96"></div></figure>
+<div>
+<div class="quantity">X = H ÷ 4</div><h3>안전 여백과 권장 최소 크기</h3>
+<p>심볼 높이 H의 ¼을 사방에 비웁니다. 심볼 높이가 32px이면 여백은 8px입니다. 아래 수치는 여백을 제외한 너비입니다.</p>
+<table aria-label="로고와 심볼의 권장 최소 너비"><thead><tr><th>구성</th><th>화면</th><th>인쇄</th></tr></thead>
+<tbody><tr><td>가로 로고</td><td>116 px</td><td>30 mm</td></tr><tr><td>심볼</td><td>24 px</td><td>6 mm</td></tr></tbody></table>
+</div>
+</section>
+<section>
+<div class="subhead"><h3>색상 팔레트</h3><span>화면용 sRGB · HEX</span></div>
+<div class="palette">
+<div class="swatch"><b>짙은 청록</b><span>#123E40</span></div>
+<div class="swatch"><b>종이색</b><span>#FFFCF4</span></div>
+<div class="swatch"><b>살구색</b><span>#FFAC68</span></div>
+<div class="swatch"><b>적갈색</b><span>#A74916</span></div>
+<div class="swatch"><b>먹색</b><span>#151515</span></div>
+</div>
+<p class="detail">밝은 종이색 위에는 짙은 청록이나 먹색으로 글자를 씁니다. 살구색은 어두운 배경의 강조 요소에, 적갈색은 반전형 심볼의 오른쪽 면에 사용합니다.</p>
+</section>
+<section>
+<div class="subhead"><h3>문서와 화면의 글꼴</h3><span>로고의 글자는 원본 벡터 형태를 유지합니다.</span></div>
+<div class="samples">
+<div class="type"><strong>업무 기록을 한곳에</strong><small>제목 · 맑은 고딕 Bold<br>화면 28px / 인쇄 21pt</small></div>
+<div class="type"><p>문서를 열고 바로 편집하세요.<br>MD Studio keeps your notes in Markdown.</p><small>본문 · 맑은 고딕 / Segoe UI<br>화면 15px / 인쇄 11pt</small></div>
+<div class="type"><code># Project Notes · 01.md</code><small>코드 · Consolas<br>영문과 숫자의 간격을 고르게 유지</small></div>
+</div>
+</section>
+<footer><span>MD Studio · 디자인 규칙</span><a href="#assets">적용과 파일 ↓</a><span>02</span></footer>
+</article>
+<article class="sheet" id="assets">
+<div class="folio"><b>MD STUDIO</b> APPLICATIONS <span>03 / 03</span></div>
+<div><div class="eyebrow">03 / IN USE</div><h1>화면과 문서에 적용하기</h1></div>
+<section class="examples">
+<figure><div class="stage" aria-hidden="true">
+<div class="window"><div class="bar"><img src="symbol-reverse.svg" alt="">MD Studio<span>− □ ×</span></div>
+<div>파일 편집 보기 삽입 서식</div><div class="preview">월간 업무 보고<div class="lines"></div></div></div>
+</div><figcaption><b>앱의 제목 표시줄</b>좁은 공간에는 심볼을 단독으로 배치합니다.</figcaption></figure>
+<figure><div class="stage dark" aria-hidden="true">
+<div class="report"><img src="logo-primary.svg" alt=""><strong>사용자 안내서</strong><div></div></div>
+</div><figcaption><b>안내서 표지</b>가로 로고와 제목의 왼쪽 기준선을 맞춥니다.</figcaption></figure>
+</section>
+<section>
+<div class="subhead"><h3>사용 전 확인 사항</h3></div>
+<ol class="rules">
+<li><b>비율 유지</b>가로와 세로를 같은 비율로 조절하고 심볼과 글자 간격을 유지합니다.</li>
+<li><b>선명한 배경</b>사진이나 무늬 위에 쓸 때는 단색 바탕을 먼저 깔아 로고를 구분합니다.</li>
+<li><b>색상 유지</b>제공된 세 가지 버전에서 선택하고 그림자나 외곽선 효과는 생략합니다.</li>
+</ol>
+</section>
+<section class="files">
+<div class="subhead"><h3>브랜드 원본 파일</h3><span>파일 형식을 선택하면 해당 원본이 열립니다.</span></div>
+<table aria-label="MD Studio 로고 파일">
+<thead><tr><th scope="col">자산</th><th scope="col">기본형</th><th scope="col">반전형</th><th scope="col">단색형</th></tr></thead>
+<tbody>
+<tr><th scope="row">가로 로고</th>
+<td><a href="logo-primary.svg" aria-label="기본형 가로 로고 SVG">SVG</a><a href="logo-primary.png" aria-label="기본형 가로 로고 PNG">PNG</a></td>
+<td><a href="logo-reverse.svg" aria-label="반전형 가로 로고 SVG">SVG</a><a href="logo-reverse.png" aria-label="반전형 가로 로고 PNG">PNG</a></td>
+<td><a href="logo-mono.svg" aria-label="단색형 가로 로고 SVG">SVG</a><a href="logo-mono.png" aria-label="단색형 가로 로고 PNG">PNG</a></td></tr>
+<tr><th scope="row">심볼</th>
+<td><a href="symbol-primary.svg" aria-label="기본형 심볼 SVG">SVG</a><a href="symbol-primary.png" aria-label="기본형 심볼 PNG">PNG</a></td>
+<td><a href="symbol-reverse.svg" aria-label="반전형 심볼 SVG">SVG</a><a href="symbol-reverse.png" aria-label="반전형 심볼 PNG">PNG</a></td>
+<td><a href="symbol-mono.svg" aria-label="단색형 심볼 SVG">SVG</a><a href="symbol-mono.png" aria-label="단색형 심볼 PNG">PNG</a></td></tr>
+<tr><th scope="row">Windows 아이콘</th><td colspan="3"><a href="MD-Studio.ico">MD-Studio.ico</a> <small>16–256px</small></td></tr>
+</tbody></table>
+<p class="detail">크기 조절이 잦은 디자인 작업에는 SVG를, 문서에 그림으로 넣을 때는 PNG를 권장합니다. PNG 가로 로고는 너비 1,850px, 심볼은 1,024px입니다.</p>
+</section>
+<footer><span>MD Studio · 적용과 파일</span><a href="#top">맨 위로 ↑</a><span>03</span></footer>
+</article>
+</main>
+</body>
+</html>

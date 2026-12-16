@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MD Studio · Windows용 마크다운 편집기 다운로드</title>
+  <meta name="description" content="마크다운을 문서처럼 바로 편집하고 내 PC에 저장하세요. Windows용 MD Studio 다운로드, 사용자 가이드, A4 인쇄와 PDF·한글·Word 내보내기까지.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MD Studio · 마크다운을 문서처럼">
+  <meta property="og:description" content="설치 없이 실행하는 Windows용 마크다운 편집기. 직접 편집, 표와 체크리스트, A4 인쇄를 만나보세요.">
+  <meta property="og:image" content="/assets/01-editor.png">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+</head>
+<body class="home">
+<!--HEADER-->
+<main id="main">
+  <div class="paper-field">
+    <section class="intro wrap" aria-labelledby="hero-title">
+      <svg class="sketch left" viewBox="0 0 200 220" fill="none" aria-hidden="true">
+        <g stroke="#214F4D" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-13 94 99)">
+          <path d="M50 57Q51 49 58 50L119 50 149 78 148 157Q148 164 142 164L57 165Q49 164 49 156Z" fill="#BCE1D3"/>
+          <path d="M42 47Q42 40 49 40L111 39 141 68 139 148Q139 155 132 155L49 155Q41 154 41 148Z" fill="#FFFEF8"/>
+          <path d="M111 40 110 61Q110 69 117 68L141 68" fill="#FFE3BD"/>
+          <path d="m67 60-7 30m22-30-7 30M55 70l33-1M54 81l32-1" stroke="#167466" stroke-width="5"/>
+          <path d="M59 105q30-2 62-1M59 118l60-1M59 131h37" stroke-width="3.6"/>
+          <circle cx="133" cy="144" r="24" fill="#FFB276"/>
+          <path d="m120 144 9 9 17-17" stroke-width="4"/>
+        </g>
+        <path d="m30 39-12-4m21-8L30 14m23 7-1-12" stroke="#E99650" stroke-width="4" stroke-linecap="round"/>
+        <path d="M49 171c-18 25 32 38 43 28 9-9-11-14-12-3-1 15 34 19 66 7" stroke="#57958C" stroke-width="2.1" stroke-dasharray="5 7" stroke-linecap="round"/>
+      </svg>
+      <svg class="sketch right" viewBox="0 0 210 220" fill="none" aria-hidden="true">
+        <g stroke="#214F4D" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="rotate(39 110 106)">
+            <path d="M91 34q0-12 12-12h15q11 0 11 12v18H91Z" fill="#BCDCD0"/>
+            <path d="M91 51h38v103h-38z" fill="#FFAD65"/>
+            <path d="M103 52h13v104h-13z" fill="#FFCC90" stroke-width="2.5"/>
+            <path d="M91 51h38V40H91z" fill="#FFFCF3"/>
+            <path d="M91 153l7-5 6 6 6-5 7 5 5-5 7 4-19 39Z" fill="#FFEACE"/>
+            <path d="m104 179 12 .5-6 12Z" fill="#214F4D"/>
+          </g>
+          <path d="M66 33q0 17 14 18-14 2-14 19-3-16-16-19 14-3 16-18Z" fill="#FFD081" stroke-width="2.5"/>
+          <path d="M185 104q0 10 10 12-10 2-10 12-2-10-10-12 8-2 10-12Z" fill="#A5DCCD" stroke-width="2.3"/>
+          <path d="M44 176c-34 17 5 13 39 4s49-9 37-1c-11 8-21 15 41 5" stroke="#2D8778" stroke-width="4"/>
+        </g>
+      </svg>
+      <a class="badge" href="#download"><i></i> MD Studio {{version}} <span>Windows용</span> {{arrow}}</a>
+      <h1 id="hero-title">마크다운을 <span>문서처럼<svg aria-hidden="true" viewBox="0 0 295 24" preserveAspectRatio="none"><path fill="currentColor" d="M2 14C58 1 191-4 278 7Q297 10 293 16Q290 19 274 17C163 6 74 14 10 22Q0 23 2 14Z"/></svg></span></h1>
+      <p class="lead">제목과 표를 보면서 바로 편집하고 내 PC에 저장하세요.<br>A4 인쇄부터 PDF, 한글, Word 내보내기까지 한곳에서.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/download/{{file}}" download>{{windows}} Windows용 다운로드</a>
+        <a class="btn secondary" href="/guide/">{{book}} 사용자 가이드</a>
+      </div>
+      <p class="byline">Windows x64 <b>·</b> {{size}} MiB <b>·</b> 설치 없이 실행</p>
+    </section>
+    <section class="showcase" aria-label="프로그램 화면 둘러보기">
+      <div class="modes" role="group" aria-label="미리 볼 화면">
+        <button type="button" aria-pressed="true" data-screen="01-editor" data-alt="직접 편집 화면에서 목차와 표가 있는 시스템 구축 계획서를 작성하는 모습">{{pen}}직접 편집</button>
+        <button type="button" aria-pressed="false" data-screen="03-split" data-alt="왼쪽 원문과 오른쪽 문서를 나란히 표시한 분할 화면">{{split}}분할 화면</button>
+        <button type="button" aria-pressed="false" data-screen="04-dark" data-alt="어두운 배경에서 문서에 집중하는 다크 모드">{{moon}}다크 모드</button>
+        <button type="button" aria-pressed="false" data-screen="06-print" data-alt="A4 용지 크기와 여백을 확인하는 인쇄 미리보기">{{print}}인쇄 미리보기</button>
+      </div>
+      <div class="frame">
+        <button class="zoomable" aria-label="편집기 화면 크게 보기">
+          <img id="demo" src="/assets/01-editor.png" alt="직접 편집 화면에서 목차와 표가 있는 시스템 구축 계획서를 작성하는 모습" width="1709" height="974" fetchpriority="high">
+          <span>{{zoom}}</span>
+        </button>
+      </div>
+      <div id="screen-caption" class="sr-only" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="features wrap" id="features">
+    <p class="eyebrow">주요 기능</p>
+    <h2>첫 문장부터 마지막 인쇄까지</h2>
+    <div class="feature-list">
+      <article><button class="zoomable" aria-label="양식 선택 화면 크게 보기"><img width="1709" height="974" loading="lazy" src="/assets/05-templates.png" alt="회의록, 업무보고서 등 새 문서 양식 선택 창"><span>{{zoom}}</span></button>
+        <h3>자주 쓰는 양식으로 시작</h3><p>회의록이나 업무보고서를 골라 시작하세요. 매번 쓰는 항목은 내 양식으로 저장할 수 있습니다.</p><a href="/guide/#settings">기본 양식 설정하기 {{arrow}}</a>
+      </article>
+      <article><button class="zoomable" aria-label="표 속성 화면 크게 보기"><img width="1709" height="974" loading="lazy" src="/assets/08-table.png" alt="표 디자인과 셀 속성 설정 창"><span>{{zoom}}</span></button>
+        <h3>엑셀에서 가져온 표도 바로 편집</h3><p>엑셀에서 복사한 표를 붙여 넣고 열 너비를 조절하세요. 머리글 색과 셀 정렬도 바꿀 수 있습니다.</p><a href="/guide/#table">표와 그림 다루기 {{arrow}}</a>
+      </article>
+      <article><button class="zoomable" aria-label="인쇄 화면 크게 보기"><img width="1709" height="974" loading="lazy" src="/assets/06-print.png" alt="인쇄 전 문서의 실제 쪽 구성을 확인하는 화면"><span>{{zoom}}</span></button>
+        <h3>A4에 맞춰 인쇄하고 공유</h3><p>인쇄 전 쪽 나눔과 여백을 확인하세요. 공유용 PDF로 저장하거나 한글과 Word에서 이어서 편집하세요.</p><a href="/guide/#print">인쇄와 내보내기 {{arrow}}</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="download" class="wrap">
+    <div class="release">
+      <div>
+        <p class="eyebrow">Windows x64 · 포터블</p>
+        <h2>MD Studio {{version}}</h2>
+        <p>파일을 저장한 뒤 두 번 클릭하면 바로 시작할 수 있습니다.</p>
+        <a class="btn primary" href="/download/{{file}}" download>{{download}} 실행 파일 다운로드 <small>{{size}} MiB</small></a>
+      </div>
+      <div class="verify">
+        <h3>다운로드 파일 확인</h3>
+        <p>코드 서명이 없는 버전입니다. Windows에서 게시자 확인 경고가 나타날 수 있으니 실행 전 파일의 SHA-256 값을 확인하세요.</p>
+        <div class="digest"><code id="hash">{{sha256}}</code><button id="copy" aria-label="SHA-256 복사">{{copy}}</button></div>
+        <div class="verify-links"><a href="/guide/#start">파일 확인 방법 {{arrow}}</a><a href="/download/{{file}}.sha256" download>검증 파일 받기 {{download}}</a></div>
+        <span role="status" id="feedback"></span>
+      </div>
+    </div>
+  </section>
+</main>
+<!--FOOTER-->
+</body></html>

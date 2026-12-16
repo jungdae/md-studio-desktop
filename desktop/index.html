@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; connect-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data: blob:">
+<title>MD Studio</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="bundle.css"><link rel="stylesheet" href="ui.css">
+</head><body>
+<div id="app">
+<header id="top"><img id="logo" alt="MD Studio" src="brand/logo-primary.svg"><nav id="nav"></nav><div class="spacer"></div><div id="quick"></div></header>
+<div id="tabline"><div id="tabs"></div><div id="add"></div></div>
+<div id="bar"></div>
+<div id="workspace">
+<aside id="side"><div id="sections"></div><div id="tree"></div></aside>
+<main id="editor"></main></div>
+<footer id="bottom"><div id="status"></div><span id="count"></span><span id="position"></span><span class="spacer"></span><div id="modes"><button data-mode="wysiwyg">직접 편집</button><button data-mode="split">분할</button></div><div id="scale"></div></footer>
+</div>
+<div id="menu" hidden></div>
+<div id="find" hidden><div><input id="query" placeholder="찾을 내용" aria-label="찾을 내용"><small id="matches"></small><button id="up" title="이전">↑</button><button id="down" title="다음">↓</button><button id="hideFind" title="닫기">×</button></div>
+<div><input id="with" placeholder="바꿀 내용" aria-label="바꿀 내용"><button id="one">바꾸기</button><button id="all">모두 바꾸기</button></div>
+<label><input type="checkbox" id="case"> 대소문자 구분</label>　<label><input type="checkbox" id="regex"> 정규식</label></div>
+<div id="notice" role="status" hidden></div>
+<dialog id="popup"><form id="panel"><header><h2 id="caption"></h2><button type="button" id="dismiss" title="닫기">×</button></header><div id="content"></div><footer id="actions"></footer></form></dialog>
+<article id="paper" class="toastui-editor-contents"></article>
+<div id="preview" hidden role="dialog" aria-label="인쇄 미리보기"><header><b id="pageInfo"></b><button id="prev">‹</button><span id="pages"></span><button id="next">›</button><button id="pdf">PDF 저장</button><button id="print" class="primary">인쇄…</button><button id="back">닫기</button></header>
+<div id="sheet"><canvas id="page"></canvas></div></div>
+<script src="bundle.js"></script></body></html>

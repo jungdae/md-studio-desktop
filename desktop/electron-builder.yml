@@ -1,0 +1,51 @@
+appId: com.jungdae.mdstudio
+productName: MD Studio
+directories:
+  output: dist/2.0.1
+electronFuses:
+  runAsNode: false
+  enableNodeCliInspectArguments: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+files:
+  - main.js
+  - guard.js
+  - media.js
+  - preload.js
+  - formats.js
+  - ui.css
+  - icon.ico
+  - brand/*.svg
+  - index.html
+  - style.css
+  - bundle.js
+  - bundle.css
+  - NOTICE.txt
+  - pdf*.mjs
+  - pdf-license.txt
+win:
+  target: nsis
+  icon: icon.ico
+  artifactName: MD-Studio-Setup.exe
+portable:
+  artifactName: MD-Studio-2.0.1-Portable.exe
+  unpackDirName: false
+  requestExecutionLevel: user
+fileAssociations:
+  - ext: mdstudio
+    name: MD Studio
+    role: Editor
+  - ext: md
+    name: Markdown
+    role: Editor
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  installerLanguages:
+    - ko_KR
+    - en_US
+

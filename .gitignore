@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+
+# build outputs
+dist/
+desktop/dist/
+desktop/bundle.js
+desktop/bundle.css
+desktop/bundle.*.LEGAL.txt
+desktop/pdf*.mjs
+desktop/pdf-license.txt
+.next/
+out/
+coverage/
+.vercel/
+
+# binaries / installers (publish via GitHub Releases)
+*.exe
+*.msi
+*.blockmap
+*.zip
+*.7z
+
+# secrets / local config
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.key
+*.keystore
+*.jks
+
+# local data / caches
+*.log
+*.tsbuildinfo
+Thumbs.db
+.DS_Store
