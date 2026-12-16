@@ -16,6 +16,8 @@ const assets=['logo-primary.svg','logo-reverse.svg','symbol-primary.svg','preten
   '01-editor.png','03-split.png','04-dark.png','05-templates.png','06-print.png','08-table.png','09-compare.png']
 for(const name of assets)copyFileSync('assets/'+name,'dist/assets/'+name)
 for(const name of ['site.css','site.js'])copyFileSync(name,'dist/'+name)
+mkdirSync('dist/samples',{recursive:true})
+copyFileSync('samples/md-studio-sample.md','dist/samples/md-studio-sample.md')
 writeFileSync('dist/download/'+file+'.sha256',sha256+'  '+file+'\n')
 
 const symbols={

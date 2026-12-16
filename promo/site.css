@@ -120,3 +120,5 @@ dialog#lightbox img{max-height:84vh;width:auto}
  #nav.open{display:flex}
  .actions .web{display:none}
 }
+.guide-content .note{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:10px 16px;margin:14px 0;background:var(--paper)}
+.guide-content .note p{margin:4px 0}

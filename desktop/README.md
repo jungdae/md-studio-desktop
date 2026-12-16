@@ -1,8 +1,8 @@
-# MD Studio Desktop 2.0.1
+# MD Studio Desktop 2.0.2
 
 Windows에서 사용하는 로컬 Markdown 편집기입니다. 상위 Next.js 웹 앱은 별도로 유지됩니다.
 
-Windows x64에서는 [MD Studio 2.0.1 실행 파일](dist/2.0.1/MD-Studio-2.0.1-Portable.exe) 하나로 설치 없이 실행합니다. 창 제목 끝에서 버전을 확인하세요. 설정과 복구 파일은 Windows 사용자 계정에 저장됩니다. 이전 실행 파일에는 이번 수정이 포함되어 있지 않습니다. 이 빌드는 코드 서명 인증서가 없어 Windows가 게시자를 확인하지 못할 수 있습니다.
+Windows x64에서는 [MD Studio 2.0.2 실행 파일](dist/2.0.2/MD-Studio-2.0.2-Portable.exe) 하나로 설치 없이 실행합니다. 창 제목 끝에서 버전을 확인하세요. 설정과 복구 파일은 Windows 사용자 계정에 저장됩니다. 이전 실행 파일에는 이번 수정이 포함되어 있지 않습니다. 이 빌드는 코드 서명 인증서가 없어 Windows가 게시자를 확인하지 못할 수 있습니다.
 
 ## 파일 보호와 사용 제한
 

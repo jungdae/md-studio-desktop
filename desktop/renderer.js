@@ -178,7 +178,7 @@ function status(){
  $('status').title=d.path||title(d)
  $('count').textContent=d.text.length.toLocaleString()+'자'
  $('position').textContent=d.settings.paper+(d.settings.paperView&&!editor.isMarkdownMode()?'   '+s.page+' / '+s.pages+'쪽':'')
- document.title=(d.dirty?'● ':'')+title(d)+' — MD Studio 2.0.1'
+ document.title=(d.dirty?'● ':'')+title(d)+' — MD Studio 2.0.2'
 }
 function drawTabs(){
  $('tabs').innerHTML=tabs.map(d=>'<div class="tab '+(d===current?'active':'')+'" title="'+esc(d.path||title(d))+'"><button class="switch">'+icon('doc',15)+'<span>'+esc(title(d))+'</span>'+(d.dirty?' •':'')+'</button><button class="closeTab" aria-label="탭 닫기">'+icon('close',14)+'</button></div>').join('')

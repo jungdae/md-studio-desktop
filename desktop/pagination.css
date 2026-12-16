@@ -18,11 +18,12 @@ body.dark #editor.paper-layout .toastui-editor-ww-container .mds-scroll {backgro
   max-width:none;
 }
 #editor.paper-layout .toastui-editor-ww-container .ProseMirror {
-  display:flex;
+  display:block;
   flex-direction:column;
   position:relative;
   z-index:1;
   padding:var(--pg-margin);
+  padding-left:calc(var(--pg-margin) - 0.1px);padding-right:calc(var(--pg-margin) - 0.1px);
   height:auto;
   min-height:var(--pg-all,var(--pg-height));
   overflow:visible;
@@ -37,9 +38,7 @@ body.dark #editor.paper-layout .toastui-editor-ww-container .mds-scroll {backgro
 /* Collapsed table borders paint at the original row coordinates in Blink.
    Separate cell edges follow the row when it moves to the next sheet. */
 #editor.paper-layout .toastui-editor-ww-container .ProseMirror.toastui-editor-contents table {
-  border-collapse:separate;
-  border-spacing:0;
-  border:0;
+  border-collapse:collapse;
 }
 #editor.paper-layout .toastui-editor-ww-container .ProseMirror table :is(td,th) {
   border-width:0 1px 1px 0;
@@ -163,4 +162,12 @@ body.dark #editor.paper-layout .toastui-editor-ww-container .mds-scroll {backgro
   #paper p {orphans:2;widows:2}
   #paper .toastui-editor-ww-code-block:after,#paper .toastui-editor-ww-code-block-language,#paper .placeholder {display:none}
   #paper .mds-break {display:block;break-before:page;height:0;margin:0;padding:0;border:none}
+}
+/* Page gaps inside tall blocks; they mirror the sheet gap and margins of the print layout. */
+.mds-page-gap {
+  display:block;
+  box-sizing:content-box;
+  pointer-events:none;
+  user-select:none;
+  position:relative;
 }
