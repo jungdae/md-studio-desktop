@@ -1,0 +1,253 @@
+/* Document styles shared with the desktop app: Toast UI content defaults (MIT, @toast-ui/editor 3.2.2)
+   followed by desktop/pagination.css (page view + print). Keep in sync with desktop/. */
+/* toast ui contents */
+.toastui-editor-contents {margin:0;padding:0;font-size:13px;font-family:Open Sans,Helvetica Neue,Helvetica,Arial,\b098\b214\bc14\b978\ace0\b515,Nanum Barun Gothic,\b9d1\c740\ace0\b515,Malgun Gothic,sans-serif;z-index:20}
+.toastui-editor-contents *:not(table) {line-height:160%;box-sizing:content-box}
+.toastui-editor-contents i,.toastui-editor-contents cite,.toastui-editor-contents em,.toastui-editor-contents var,.toastui-editor-contents address,.toastui-editor-contents dfn {font-style:italic}
+.toastui-editor-contents strong {font-weight:700}
+.toastui-editor-contents p {margin:10px 0;color:#222}
+.toastui-editor-contents>h1:first-of-type,.toastui-editor-contents>div>div:first-of-type h1 {margin-top:14px}
+.toastui-editor-contents h1,.toastui-editor-contents h2,.toastui-editor-contents h3,.toastui-editor-contents h4,.toastui-editor-contents h5,.toastui-editor-contents h6 {font-weight:700;color:#222}
+.toastui-editor-contents h1 {font-size:24px;line-height:28px;border-bottom:3px double #999;margin:52px 0 15px;padding-bottom:7px}
+.toastui-editor-contents h2 {font-size:22px;line-height:23px;border-bottom:1px solid #dbdbdb;margin:20px 0 13px;padding-bottom:7px}
+.toastui-editor-contents h3 {font-size:20px;margin:18px 0 2px}
+.toastui-editor-contents h4 {font-size:18px;margin:10px 0 2px}
+.toastui-editor-contents h3,.toastui-editor-contents h4 {line-height:18px}
+.toastui-editor-contents h5 {font-size:16px}
+.toastui-editor-contents h6 {font-size:14px}
+.toastui-editor-contents h5,.toastui-editor-contents h6 {line-height:17px;margin:9px 0 -4px}
+.toastui-editor-contents del {color:#999}
+.toastui-editor-contents blockquote {margin:14px 0;border-left:4px solid #e5e5e5;padding:0 16px;color:#999}
+.toastui-editor-contents blockquote p,.toastui-editor-contents blockquote ul,.toastui-editor-contents blockquote ol {color:#999}
+.toastui-editor-contents blockquote>:first-child {margin-top:0}
+.toastui-editor-contents blockquote>:last-child {margin-bottom:0}
+.toastui-editor-contents pre,.toastui-editor-contents code {font-family:Consolas,Courier,Apple SD \c0b0\b3cc\ace0\b515  Neo,-apple-system,Lucida Grande,Apple SD Gothic Neo,\b9d1\c740  \ace0\b515,Malgun Gothic,Segoe UI,\b3cb\c6c0,dotum,sans-serif;border:0;border-radius:0}
+.toastui-editor-contents pre {margin:2px 0 8px;padding:18px;background-color:#f4f7f8}
+.toastui-editor-contents code {color:#c1798b;background-color:#f9f2f4;padding:2px 3px;letter-spacing:-.3px;border-radius:2px}
+.toastui-editor-contents pre code {padding:0;color:inherit;white-space:pre-wrap;background-color:transparent}
+.toastui-editor-contents img {margin:4px 0 10px;box-sizing:border-box;vertical-align:top;max-width:100%}
+.toastui-editor-contents table {border:1px solid rgba(0,0,0,.1);margin:12px 0 14px;color:#222;width:auto;border-collapse:collapse;box-sizing:border-box}
+.toastui-editor-contents table th,.toastui-editor-contents table td {border:1px solid rgba(0,0,0,.1);padding:5px 14px 5px 12px;height:32px}
+.toastui-editor-contents table th {background-color:#555;font-weight:300;color:#fff;padding-top:6px}
+.toastui-editor-contents th p {margin:0;color:#fff}
+.toastui-editor-contents td p {margin:0;padding:0 2px}
+.toastui-editor-contents ul,.toastui-editor-contents menu,.toastui-editor-contents ol,.toastui-editor-contents dir {display:block;list-style-type:none;padding-left:24px;margin:6px 0 10px;color:#222}
+.toastui-editor-contents ol {list-style-type:none;counter-reset:li}
+.toastui-editor-contents ol>li {counter-increment:li}
+.toastui-editor-contents ul>li:before,.toastui-editor-contents ol>li:before {display:inline-block;position:absolute}
+.toastui-editor-contents ul>li:before {content:"";margin-top:6px;margin-left:-17px;width:5px;height:5px;border-radius:50%;background-color:#ccc}
+.toastui-editor-contents ol>li:before {content:"." counter(li);margin-left:-28px;width:24px;text-align:right;direction:rtl;color:#aaa}
+.toastui-editor-contents ul ul,.toastui-editor-contents ul ol,.toastui-editor-contents ol ol,.toastui-editor-contents ol ul {margin-top:0!important;margin-bottom:0!important}
+.toastui-editor-contents ul li,.toastui-editor-contents ol li {position:relative}
+.toastui-editor-contents ul p,.toastui-editor-contents ol p {margin:0}
+.toastui-editor-contents hr {border-top:1px solid #eee;margin:16px 0}
+.toastui-editor-contents a {text-decoration:underline;color:#4b96e6}
+.toastui-editor-contents a:hover {color:#1f70de}
+.toastui-editor-contents .task-list-item {border:0;list-style:none;padding-left:24px;margin-left:-24px}
+.toastui-editor-contents .task-list-item:before {background-repeat:no-repeat;background-size:18px 18px;background-position:center;content:"";margin-left:0;margin-top:0;border-radius:2px;height:18px;width:18px;position:absolute;left:0;top:1px;cursor:pointer;background:transparent url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij4KICAgIDxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgICAgICAgPGcgZmlsbD0iI0ZGRiIgc3Ryb2tlPSIjQ0NDIj4KICAgICAgICAgICAgPGc+CiAgICAgICAgICAgICAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTAzMCAtMjk2KSB0cmFuc2xhdGUoNzg4IDE5MikgdHJhbnNsYXRlKDI0MiAxMDQpIj4KICAgICAgICAgICAgICAgICAgICA8cmVjdCB3aWR0aD0iMTciIGhlaWdodD0iMTciIHg9Ii41IiB5PSIuNSIgcng9IjIiLz4KICAgICAgICAgICAgICAgIDwvZz4KICAgICAgICAgICAgPC9nPgogICAgICAgIDwvZz4KICAgIDwvZz4KPC9zdmc+Cg==)}
+.toastui-editor-contents .task-list-item.checked:before {background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij4KICAgIDxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgICAgICAgPGcgZmlsbD0iIzRCOTZFNiI+CiAgICAgICAgICAgIDxnPgogICAgICAgICAgICAgICAgPGc+CiAgICAgICAgICAgICAgICAgICAgPHBhdGggZD0iTTE2IDBjMS4xMDUgMCAyIC44OTUgMiAydjE0YzAgMS4xMDUtLjg5NSAyLTIgMkgyYy0xLjEwNSAwLTItLjg5NS0yLTJWMkMwIC44OTUuODk1IDAgMiAwaDE0em0tMS43OTMgNS4yOTNjLS4zOS0uMzktMS4wMjQtLjM5LTEuNDE0IDBMNy41IDEwLjU4NSA1LjIwNyA4LjI5M2wtLjA5NC0uMDgzYy0uMzkyLS4zMDUtLjk2LS4yNzgtMS4zMi4wODMtLjM5LjM5LS4zOSAxLjAyNCAwIDEuNDE0bDMgMyAuMDk0LjA4M2MuMzkyLjMwNS45Ni4yNzggMS4zMi0uMDgzbDYtNiAuMDgzLS4wOTRjLjMwNS0uMzkyLjI3OC0uOTYtLjA4My0xLjMyeiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEwNTAgLTI5NikgdHJhbnNsYXRlKDc4OCAxOTIpIHRyYW5zbGF0ZSgyNjIgMTA0KSIvPgogICAgICAgICAgICAgICAgPC9nPgogICAgICAgICAgICA8L2c+CiAgICAgICAgPC9nPgogICAgPC9nPgo8L3N2Zz4K)}
+.toastui-editor-contents .toastui-editor-ww-code-block {position:relative}
+
+/* desktop pagination.css */
+/* Keep all page decorations outside ProseMirror's managed document. */
+.mds-scroll {
+  position:relative;
+  height:100%;
+  overflow:auto;
+  overflow-anchor:none;
+  padding:18px 0;
+  background:#e9e6e1;
+  isolation:isolate;
+}
+#paper.ProseMirror,
+.mds-sheets {
+  box-sizing:border-box;
+  margin:0 auto;
+  zoom:var(--pg-zoom);
+  width:var(--pg-width);
+  max-width:none;
+}
+#paper.ProseMirror {
+  display:block;
+  flex-direction:column;
+  position:relative;
+  z-index:1;
+  padding:var(--pg-margin);
+  padding-left:calc(var(--pg-margin) - 0.1px);padding-right:calc(var(--pg-margin) - 0.1px);
+  height:auto;
+  min-height:var(--pg-all,var(--pg-height));
+  overflow:visible;
+  box-shadow:none;
+  background:transparent;
+  caret-color:#211f1c;
+}
+#paper.ProseMirror > * {
+  flex:none;
+  min-width:0;
+}
+/* Collapsed table borders paint at the original row coordinates in Blink.
+   Separate cell edges follow the row when it moves to the next sheet. */
+#paper.ProseMirror.toastui-editor-contents table {
+  border-collapse:collapse;
+}
+#paper.ProseMirror table :is(td,th) {
+  border-width:0 1px 1px 0;
+}
+#paper.ProseMirror table tr>:first-child {border-left-width:1px}
+#paper.ProseMirror table thead tr:first-child>th {border-top-width:1px}
+.mds-sheets {
+  pointer-events:none;
+  user-select:none;
+  position:absolute;
+  z-index:0;
+  inset:18px 0 auto;
+  top:calc(18px / var(--pg-zoom));
+}
+.mds-sheet {
+  box-sizing:border-box;
+  background:white;
+  box-shadow:0 1px 6px #271d1326;
+  position:relative;
+  height:var(--pg-height);
+  color:#625d56;
+  font:9pt "맑은 고딕",sans-serif;
+  margin-bottom:20px;
+}
+.mds-sheet:last-child {margin-bottom:0}
+.mds-sheet > div {
+  position:absolute;
+  left:var(--pg-margin);
+  right:var(--pg-margin);
+  height:var(--pg-margin);
+  line-height:var(--pg-margin);
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.mds-sheet > div:nth-child(1) {top:0}
+.mds-sheet > div:nth-child(2) {bottom:0}
+.mds-sheet > div:nth-child(3) {bottom:0;text-align:right}
+.mds-sheet > div:nth-child(2):has(+div:not(:empty)) {right:calc(var(--pg-margin) + 27mm)}
+
+/* Shared print and paper typography; the printer never inherits screen zoom. */
+:is(#paper.toastui-editor-contents, #paper.ProseMirror) {
+  color:#211f1c;
+  font-family:var(--pg-font);
+  font-size:var(--pg-size);
+  line-height:var(--pg-line);
+  overflow-wrap:anywhere;
+  color-scheme:light;
+  & p {margin:0;color:inherit;line-height:var(--pg-line)}
+  & > p {margin:0 0 var(--pg-gap)}
+  & :is(h1,h2,h3,h4,h5,h6) {
+    line-height:1.35;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+    break-inside:avoid;
+    break-after:avoid;
+    margin:11pt 0 6pt;
+  }
+  & :is(h1,h2) {border-bottom:1px solid #cfcac4;padding-bottom:5pt}
+  & h1 {font-size:var(--pg-h1);color:var(--pg-c1)}
+  & h2 {font-size:var(--pg-h2);color:var(--pg-c2)}
+  & h3 {font-size:var(--pg-h3);color:var(--pg-c3)}
+  & h4 {font-size:var(--pg-h4);color:var(--pg-c4)}
+  & h5 {font-size:var(--pg-h5);color:var(--pg-c5)}
+  & h6 {font-size:var(--pg-h6);color:var(--pg-c6)}
+  & > :first-child {margin-top:0}
+  & table {
+    display:table;
+    margin:5pt 0 8pt;
+    border-collapse:collapse;
+    table-layout:fixed;
+    width:100%;
+    max-width:100%;
+    font-size:min(1em,12pt);
+    color:inherit;
+  }
+  & :is(th,td) {
+    box-sizing:border-box;
+    border:1px solid var(--pg-border);
+    padding:var(--pg-cell);
+    white-space:normal;
+    overflow-wrap:anywhere;
+    min-width:0;
+    height:auto;
+  }
+  & th {background:var(--pg-th);font-weight:700;color:var(--pg-ink)}
+  & :is(th,td) p {padding:0;color:inherit;font-weight:inherit}
+  & thead {display:table-header-group}
+  & tr {break-inside:avoid}
+  & :is(pre,code,pre *) {
+    white-space:pre-wrap;
+    word-break:break-all;
+    font:9.5pt/1.5 Consolas,"맑은 고딕",monospace;
+  }
+  & pre {background:#f3f3f3;padding:8pt}
+  & img, & .mds-media svg {
+    max-width:100%;
+    object-fit:contain;
+    max-height:calc(var(--pg-height) - var(--pg-margin)*2 - 14mm);
+    height:auto;
+    break-inside:avoid;
+  }
+  & blockquote {background:#f7f7f3;border-left:3pt solid #89572e;padding:4pt 10pt}
+  & blockquote p {color:#434343}
+  & a {color:#285582}
+}
+@media print {
+  html,body {display:block!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important;background:white!important}
+  body>*:not(#paper){display:none!important}
+  #paper.toastui-editor-contents {
+    display:block!important;
+    width:auto;
+    position:static;
+    margin:0;
+    padding:0;
+    zoom:1;
+    print-color-adjust:exact;
+    background:white;
+  }
+  #paper.toastui-editor-contents * {box-sizing:border-box}
+  #paper p {orphans:2;widows:2}
+  #paper .toastui-editor-ww-code-block:after,#paper .toastui-editor-ww-code-block-language,#paper .placeholder {display:none}
+  #paper .mds-break {display:block;break-before:page;height:0;margin:0;padding:0;border:none}
+}
+/* Page gaps inside tall blocks; they mirror the sheet gap and margins of the print layout. */
+.mds-page-gap {
+  display:block;
+  box-sizing:content-box;
+  pointer-events:none;
+  user-select:none;
+  position:relative;
+}
+
+/* Web viewer layout: the read-only document sits on the same A4 sheets as the desktop page view. */
+.mds-scroll {
+  position:relative;
+  overflow:auto;
+  overflow-anchor:none;
+  padding:18px 0;
+  background:#e9e6e1;
+  isolation:isolate;
+}
+.mds-scroll > #paper.ProseMirror { position:relative; z-index:1; }
+#paper.ProseMirror { white-space:normal; word-wrap:break-word; -webkit-font-variant-ligatures:none; font-variant-ligatures:none; }
+#paper.ProseMirror, .mds-sheets { box-sizing:border-box; margin:0 auto; zoom:var(--pg-zoom, 1); width:var(--pg-width); max-width:none; }
+#paper.ProseMirror {
+  display:block; padding:var(--pg-margin);
+  padding-left:calc(var(--pg-margin) - 0.1px); padding-right:calc(var(--pg-margin) - 0.1px);
+  min-height:var(--pg-all, var(--pg-height));
+  background:transparent; outline:none;
+}
+#paper.ProseMirror table { border-collapse:collapse; }
+#paper.ProseMirror table :is(td,th) { border-width:0 1px 1px 0; }
+#paper.ProseMirror table tr>:first-child { border-left-width:1px; }
+#paper.ProseMirror table thead tr:first-child>th { border-top-width:1px; }
+.mds-sheets { pointer-events:none; user-select:none; position:absolute; z-index:0; left:0; right:0; top:calc(18px / var(--pg-zoom, 1)); }
+#paper .mds-page-gap { display:block; }
+
+@media print {
+  #paper.ProseMirror { white-space:normal; }
+  #paper .mds-page-gap, #paper tr.mds-repeat-head { display:none !important; }
+}

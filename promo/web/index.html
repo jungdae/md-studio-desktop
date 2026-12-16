@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웹에서 바로 쓰기 · MD Studio</title>
+  <meta name="description" content="설치 없이 브라우저에서 바로 쓰는 MD Studio 웹 버전. 마크다운 파일을 열어 A4 문서로 보고, 간단히 고치고, 인쇄하거나 PDF로 저장하세요. 파일은 브라우저 밖으로 전송되지 않습니다.">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/web/doc.css">
+  <link rel="stylesheet" href="/web/web.css">
+  <script src="/site.js" defer></script>
+  <script src="/web/vendor/markdown-it.umd.min.js" defer></script>
+  <script src="/web/vendor/purify.min.js" defer></script>
+  <script src="/web/render.js" defer></script>
+  <script src="/web/pages.js" defer></script>
+  <script src="/web/app.js" defer></script>
+</head>
+<body class="web-app" data-mode="view">
+<!--HEADER-->
+<main id="main" class="web-main">
+  <div class="web-bar" role="toolbar" aria-label="문서 도구">
+    <div class="web-group">
+      <button type="button" id="btn-new" class="wb" title="새 문서 (Ctrl+N)" aria-label="새 문서"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg><span>새 문서</span></button>
+      <button type="button" id="btn-open" class="wb" title="MD 파일 열기 (Ctrl+O)" aria-label="MD 파일 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>열기</span></button>
+      <button type="button" id="btn-sample" class="wb" title="샘플 MD 열기" aria-label="샘플 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2.7-10-1v14c4-1.7 7-1 10 1 3-2 6-2.7 10-1V5c-4-1.7-7-1-10 1zm0 0v14"/></svg><span>샘플 열기</span></button>
+      <input type="file" id="file" accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" hidden>
+    </div>
+    <div class="web-doc" title="현재 문서"><span id="doc-name">새 문서</span></div>
+    <div class="web-group web-modes" role="group" aria-label="편집 모드">
+      <button type="button" class="wb toggle" id="btn-split" aria-pressed="false" title="분할 편집: 왼쪽 원문, 오른쪽 미리 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>분할 편집</span></button>
+      <button type="button" class="wb toggle" id="btn-view" aria-pressed="true" title="보기 전용"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>보기 전용</span></button>
+    </div>
+    <div class="web-group">
+      <button type="button" id="btn-save" class="wb" title="MD 저장 (Ctrl+S)" aria-label="MD 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>MD 저장</span></button>
+      <button type="button" id="btn-print" class="wb primary" title="인쇄 / PDF 저장 (Ctrl+P)" aria-label="인쇄 / PDF 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span>인쇄 / PDF 저장</span></button>
+    </div>
+  </div>
+  <div class="web-tabs" role="tablist" aria-label="모바일 화면 전환">
+    <button type="button" role="tab" id="tab-source" aria-controls="pane-source" aria-selected="true">원문</button>
+    <button type="button" role="tab" id="tab-preview" aria-controls="pane-preview" aria-selected="false">미리 보기</button>
+  </div>
+  <div class="web-panes" data-tab="preview">
+    <section class="pane pane-source" id="pane-source" aria-label="마크다운 원문">
+      <textarea id="source" spellcheck="false" aria-label="마크다운 원문" placeholder="여기에 마크다운을 입력하거나, MD 파일을 끌어다 놓으세요."></textarea>
+    </section>
+    <section class="pane pane-preview mds-scroll" id="pane-preview" aria-label="A4 문서 미리 보기">
+      <article id="paper" class="toastui-editor-contents ProseMirror"></article>
+    </section>
+    <div class="drop-hint" id="drop-hint" hidden>여기에 놓으면 MD 파일을 엽니다</div>
+  </div>
+  <div class="web-status">
+    <p class="web-note">설치 없이 쓰는 가벼운 버전입니다. 한글/Word 내보내기 등 전체 기능은 데스크톱 앱에서 <a href="/download/{{file}}" download>{{download}} 다운로드</a></p>
+    <span class="web-meta"><span id="save-state">브라우저에 자동 저장</span> · <span id="page-state">A4 1쪽</span></span>
+  </div>
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+</main>
+<!--FOOTER-->
+</body>
+</html>

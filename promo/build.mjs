@@ -11,13 +11,16 @@ const downloadUrl=RELEASE_BASE+file
 const shaUrl=RELEASE_BASE+file+'.sha256'
 if(!/^\d+\.\d+\.\d+$/.test(version)||file!=='MD-Studio-'+version+'-Portable.exe')throw Error('Invalid release filename')
 
-for(const dir of ['assets','guide','download'])mkdirSync('dist/'+dir,{recursive:true})
+for(const dir of ['assets','guide','download','web','web/vendor'])mkdirSync('dist/'+dir,{recursive:true})
 const assets=['logo-primary.svg','logo-reverse.svg','symbol-primary.svg','pretendard.woff2','pretendard-license.txt',
   '01-editor.png','03-split.png','04-dark.png','05-templates.png','06-print.png','08-table.png','09-compare.png']
 for(const name of assets)copyFileSync('assets/'+name,'dist/assets/'+name)
 for(const name of ['site.css','site.js'])copyFileSync(name,'dist/'+name)
 mkdirSync('dist/samples',{recursive:true})
 copyFileSync('samples/md-studio-sample.md','dist/samples/md-studio-sample.md')
+for(const name of ['web.css','doc.css','app.js','render.js','pages.js'])copyFileSync('web/'+name,'dist/web/'+name)
+for(const name of ['markdown-it.umd.min.js','purify.min.js'])copyFileSync('web/vendor/'+name,'dist/web/vendor/'+name)
+for(const name of ['markdown-it-LICENSE.txt','dompurify-LICENSE.txt'])copyFileSync('web/vendor/'+name,'dist/web/vendor/'+name)
 writeFileSync('dist/download/'+file+'.sha256',sha256+'  '+file+'\n')
 
 const symbols={
@@ -37,7 +40,7 @@ const symbols={
 }
 const header=read('header.html'),footer=read('footer.html')
 const vars={file,version,sha256,size:(size/1048576).toFixed(1),bytes:size.toLocaleString('en-US')}
-for(const page of ['index.html','guide/index.html']){
+for(const page of ['index.html','guide/index.html','web/index.html']){
   const html=read(page).replace('<!--HEADER-->',header).replace('<!--FOOTER-->',footer)
     .replace('</head>','<link rel="icon" href="/assets/symbol-primary.svg" type="image/svg+xml">\n  <link rel="preload" href="/assets/pretendard.woff2" as="font" type="font/woff2" crossorigin>\n</head>')
     .replaceAll('href="/download/{{file}}"','href="'+downloadUrl+'"')
