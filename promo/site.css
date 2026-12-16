@@ -84,11 +84,8 @@ h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.02em;margin:0 0 28px}
 .meta dt{color:var(--muted)}
 .meta dd{margin:0}
 /* guide */
-.guide-layout{display:grid;grid-template-columns:230px 1fr;gap:48px;padding:48px 0 90px}
-.guide-nav{position:sticky;top:92px;align-self:start;display:flex;flex-direction:column;gap:4px;font-size:15px}
-.guide-nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
-.guide-nav a:hover{background:var(--soft);color:var(--accent)}
-.guide-content{min-width:0;max-width:780px}
+.guide-layout{padding:48px 0 90px}
+.guide-content{min-width:0;width:100%}
 .guide-content h1{font-size:clamp(30px,4vw,44px);margin:0 0 12px;text-align:left}
 .guide-content h2{margin-top:56px;padding-top:8px;border-top:1px solid var(--line);font-size:28px}
 .guide-content h3{margin-top:28px;font-size:20px}
@@ -118,8 +115,6 @@ dialog#lightbox img{max-height:84vh;width:auto}
  .intro .sketch{display:none}
  .feature-list{grid-template-columns:1fr}
  .release{grid-template-columns:1fr;padding:24px}
- .guide-layout{grid-template-columns:1fr;gap:20px}
- .guide-nav{position:static;flex-direction:row;flex-wrap:wrap}
  #nav-toggle{display:inline-flex}
  #nav{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 20px;margin:0}
  #nav.open{display:flex}
