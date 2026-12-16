@@ -1,7 +1,7 @@
 appId: com.jungdae.mdstudio
 productName: MD Studio
 directories:
-  output: dist/2.0.2
+  output: dist/2.0.3
 electronFuses:
   runAsNode: false
   enableNodeCliInspectArguments: false
@@ -30,7 +30,7 @@ win:
   icon: icon.ico
   artifactName: MD-Studio-Setup.exe
 portable:
-  artifactName: MD-Studio-2.0.2-Portable.exe
+  artifactName: MD-Studio-2.0.3-Portable.exe
   unpackDirName: false
   requestExecutionLevel: user
 fileAssociations:

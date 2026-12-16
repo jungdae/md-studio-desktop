@@ -90,30 +90,30 @@ function useGapPlugin(view){
     return list.map(set=>extra.length&&set.add?set.add(view.state.doc,extra.slice()):set).concat(extra.length&&!list.length?[gapDecos]:[])
   }})
 }
-function setGaps(view,gaps,rowDecos=[]){
-  const key=JSON.stringify([gaps,rowDecos])
+function setGaps(view,gaps){
+  const key=JSON.stringify(gaps)
   if(view.__mdsGapKey===key)return
   view.__mdsGapKey=key
   const size=view.state.doc.content.size
   const decos=gaps.filter(([pos])=>pos>=0&&pos<=size).map(([pos,px,side,thead])=>Decoration.widget(pos,()=>{
-    if(side===2){
-      const tpl=document.createElement('template')
-      tpl.innerHTML='<table><tbody>'+thead+'</tbody></table>'
-      const rows=[...tpl.content.querySelector('thead').rows].map(r=>{const c=r.cloneNode(true);c.classList.add('mds-repeat-head');c.setAttribute('contenteditable','false');c.style.position='relative';c.style.top=px+'px';return c})
-      if(rows.length===1)return rows[0]
-      // Several header rows: keep them together in one wrapper row.
-      const wrap=document.createElement('tr')
-      wrap.className='mds-repeat-head mds-repeat-multi'
-      wrap.style.position='relative'
-      wrap.style.top=px+'px'
-      wrap.setAttribute('contenteditable','false')
-      const td=document.createElement('td')
-      td.colSpan=99
-      const inner=document.createElement('table')
-      inner.append(...rows)
-      td.append(inner)
-      wrap.append(td)
-      return wrap
+    if(side===3||side===2){
+      const row=document.createElement('tr')
+      row.setAttribute('contenteditable','false')
+      if(side===3){
+        row.className='mds-page-gap mds-row-gap'
+        const cell=document.createElement('td')
+        cell.colSpan=thead.cols
+        cell.style.height=px+'px'
+        row.append(cell)
+      }else{
+        row.className='mds-repeat-head'
+        const tpl=document.createElement('template')
+        tpl.innerHTML='<table><tbody><tr>'+thead+'</tr></tbody></table>'
+        const src=tpl.content.querySelector('tr')
+        row.append(...[...src.childNodes].map(n=>n.cloneNode(true)))
+        for(const a of src.attributes)if(a.name!=='class')row.setAttribute(a.name,a.value)
+      }
+      return row
     }
     const el=document.createElement('span')
     el.className='mds-page-gap'
@@ -122,10 +122,6 @@ function setGaps(view,gaps,rowDecos=[]){
     if(side)el.dataset.side='1'
     return el
   },{side:-1}))
-  for(const [from,to,off] of rowDecos){
-    if(from<0||to>size)continue
-    decos.push(Decoration.node(from,to,{style:'position:relative;top:'+off+'px'}))
-  }
   gapDecos=DecorationSet.create(view.state.doc,decos)
   // Re-read decorations without changing the document or the undo history.
   // Apply straight away when nothing else is dispatching a transaction.
@@ -239,7 +235,6 @@ function pagedLayout(view,mount,sheet,styles,surface,pmview) {
   useGapPlugin(pmview)
   setGaps(pmview,[])
   const gaps=[]
-  const rowDecos=[]
   const origin=view.getBoundingClientRect()
   if(!origin.width)return []
   const zoom=origin.width/(sheet.width*PX)
@@ -303,38 +298,31 @@ function pagedLayout(view,mount,sheet,styles,surface,pmview) {
     }
     force=false
     let inner=0
-    for(const part of parts){
-      const recordRow=()=>{      // Row offsets are node decorations so inserted header copies do not shift nth-child indexes.
-        if(rows.length&&inner){
-          const from=pmview.posAtDOM(part,0)-1
-          const node=pmview.state.doc.nodeAt(from)
-          if(node)rowDecos.push([from,from+node.nodeSize,inner])
-        }}
+    const cols=table?Math.max(1,...[...table.rows].map(r=>[...r.cells].reduce((n,c)=>n+(c.colSpan||1),0))):1
+    parts.forEach((part,pi)=>{
       const py=top(part)+shift
-      if(fits(py,h(part))){recordRow();continue}
+      if(fits(py,h(part)))return
       if(py>start+margin+1){
         const distance=next(py)
         inner+=distance
-        const n=(rows.length?part.sectionRowIndex:list.indexOf(part))+1
-        const range=rows.length?' tbody>tr':' >li'
         if(rows.length){
-          const from=pmview.posAtDOM(part,0)-1
-          const node=pmview.state.doc.nodeAt(from)
           // Printing repeats a table's header rows at the top of each continuation page.
-          // The copy sits in the flow before this row, so it takes the same offset.
           const thead=part.sectionRowIndex>0?table.tHead:null
-          if(thead&&thead.rows.length){
-            shift+=h(thead)
-            gaps.push([from,inner,2,thead.outerHTML])
-          }
+          const repeat=thead&&thead.rows.length?thead:null
+          if(repeat)shift+=h(repeat)
+          // A real spacer row (instead of position:relative on rows) pushes the row and its
+          // collapsed borders together, so the grid is not painted across the page gap.
+          const from=pmview.posAtDOM(part,0)-1
+          gaps.push([from,distance,3,{cols}])
+          if(repeat)for(const hr of repeat.rows)gaps.push([from,distance,2,hr.innerHTML])
         } else {
-          rules.push(selector+range+':nth-child(n+'+n+'){position:relative;top:'+inner+'px}')
+          const n=list.indexOf(part)+1
+          rules.push(selector+' >li:nth-child(n+'+n+'){position:relative;top:'+inner+'px}')
         }
       }
       heights[heights.length-1]=Math.max(heights.at(-1),top(part)+shift+h(part)-start+margin)
-      recordRow()
-    }
-    if(inner){
+    })
+    if(inner&&!rows.length){
       rules.push(selector+'{margin-bottom:'+pushBottom(block,inner)+'px!important}')
     }
     if(splittable){
@@ -368,7 +356,7 @@ function pagedLayout(view,mount,sheet,styles,surface,pmview) {
   mount.style.setProperty('--pg-all',total+'px')
   styles.textContent=rules.join('\n')
   drawSheets(surface,sheet,heights)
-  setGaps(pmview,gaps,rowDecos)
+  setGaps(pmview,gaps)
   mount.scrollTop=saved
   return starts
 }

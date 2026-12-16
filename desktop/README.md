@@ -1,4 +1,4 @@
-# MD Studio Desktop 2.0.2
+# MD Studio Desktop 2.0.3
 
 Windows에서 사용하는 로컬 Markdown 편집기입니다. 상위 Next.js 웹 앱은 별도로 유지됩니다.
 

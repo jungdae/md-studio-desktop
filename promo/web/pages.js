@@ -1,4 +1,4 @@
-// A4 page view for the web version, ported from desktop/pagination.js (v2.0.2).
+// A4 page view for the web version, ported from desktop/pagination.js (v2.0.3).
 // ProseMirror decorations are replaced by direct DOM insertions; the measurement
 // and break decisions are the same, so pages match the desktop app and print.
 (() => {
@@ -81,7 +81,6 @@ function drawSheets(surface,sheet,heights) {
 let applied=[]
 function clearGaps(){
   for(const el of applied){
-    if(el.kind==='row'){el.node.style.position='';el.node.style.top='';continue}
     el.node.remove()
   }
   applied=[]
@@ -109,26 +108,26 @@ function setGaps(gaps,rowDecos=[]){
     return y[1]-x[1]
   }).map(x=>x[0]).reverse()
   for(const [loc,px,side,thead] of ordered){
-    if(side===2){
-      const row=loc
-      const tpl=document.createElement('template')
-      tpl.innerHTML='<table><tbody>'+thead+'</tbody></table>'
-      const rows=[...tpl.content.querySelector('thead').rows].map(r=>{const c=r.cloneNode(true);c.classList.add('mds-repeat-head');c.style.position='relative';c.style.top=px+'px';return c})
-      let nodes=rows
-      if(rows.length>1){
-        const wrap=document.createElement('tr')
-        wrap.className='mds-repeat-head mds-repeat-multi'
-        wrap.style.position='relative'
-        wrap.style.top=px+'px'
-        const td=document.createElement('td')
-        td.colSpan=99
-        const inner=document.createElement('table')
-        inner.append(...rows)
-        td.append(inner)
-        wrap.append(td)
-        nodes=[wrap]
+    if(side===3||side===2){
+      // Table split: a real spacer row plus repeated header rows, inserted before the row.
+      const target=loc
+      const row=document.createElement('tr')
+      if(side===3){
+        row.className='mds-page-gap mds-row-gap'
+        const cell=document.createElement('td')
+        cell.colSpan=thead.cols
+        cell.style.height=px+'px'
+        row.append(cell)
+      }else{
+        row.className='mds-repeat-head'
+        const tpl=document.createElement('template')
+        tpl.innerHTML='<table><tbody><tr>'+thead+'</tr></tbody></table>'
+        const src=tpl.content.querySelector('tr')
+        row.append(...[...src.childNodes].map(n=>n.cloneNode(true)))
+        for(const at of src.attributes)if(at.name!=='class')row.setAttribute(at.name,at.value)
       }
-      for(const n of nodes){row.parentNode.insertBefore(n,row);applied.push({node:n})}
+      target.parentNode.insertBefore(row,target)
+      applied.push({node:row})
       continue
     }
     const el=document.createElement('span')
@@ -136,11 +135,6 @@ function setGaps(gaps,rowDecos=[]){
     el.style.height=px+'px'
     if(side)el.dataset.side='1'
     if(insertAt(loc,el))applied.push({node:el})
-  }
-  for(const [row,off] of rowDecos){
-    row.style.position='relative'
-    row.style.top=off+'px'
-    applied.push({node:row,kind:'row'})
   }
   view0().normalize()
 }
@@ -340,33 +334,30 @@ function pagedLayout(view,mount,sheet,surface) {
     }
     force=false
     let inner=0
+    const cols=table?Math.max(1,...[...table.rows].map(r=>[...r.cells].reduce((n,c)=>n+(c.colSpan||1),0))):1
     for(const part of parts){
-      const recordRow=()=>{      // Row offsets are inline styles so inserted header copies do not shift nth-child indexes.
-        if(rows.length&&inner)rowDecos.push([part,inner])
-      }
       const py=top(part)+shift
-      if(fits(py,h(part))){recordRow();continue}
+      if(fits(py,h(part)))continue
       if(py>start+margin+1){
         const distance=next(py)
         inner+=distance
-        const n=(rows.length?part.sectionRowIndex:list.indexOf(part))+1
-        const range=rows.length?' tbody>tr':' >li'
         if(rows.length){
           // Printing repeats a table's header rows at the top of each continuation page.
-          // The copy sits in the flow before this row, so it takes the same offset.
           const thead=part.sectionRowIndex>0?table.tHead:null
-          if(thead&&thead.rows.length){
-            shift+=h(thead)
-            gaps.push([part,inner,2,thead.outerHTML])
-          }
+          const repeat=thead&&thead.rows.length?thead:null
+          if(repeat)shift+=h(repeat)
+          // A real spacer row (instead of position:relative on rows) pushes the row and its
+          // collapsed borders together, so the grid is not painted across the page gap.
+          gaps.push([part,distance,3,{cols}])
+          if(repeat)for(const hr of repeat.rows)gaps.push([part,distance,2,hr.innerHTML])
         } else {
-          rules.push(selector+range+':nth-child(n+'+n+'){position:relative;top:'+inner+'px}')
+          const n=list.indexOf(part)+1
+          rules.push(selector+' >li:nth-child(n+'+n+'){position:relative;top:'+inner+'px}')
         }
       }
       heights[heights.length-1]=Math.max(heights.at(-1),top(part)+shift+h(part)-start+margin)
-      recordRow()
     }
-    if(inner){
+    if(inner&&!rows.length){
       rules.push(selector+'{margin-bottom:'+pushBottom(block,inner)+'px!important}')
     }
     if(splittable){

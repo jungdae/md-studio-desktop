@@ -2,7 +2,8 @@
 body.web-app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .web-app .mast{position:static;flex:none}
 .web-main{flex:1;min-height:0;display:flex;flex-direction:column}
-.web-app footer{flex:none}
+/* The web editor uses the full height down to its status bar; the site footer stays on the other pages. */
+.web-app footer{display:none}
 .web-app footer .foot{padding-top:8px;padding-bottom:8px}
 .web-bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--paper);flex-wrap:wrap}
 .web-group{display:flex;align-items:center;gap:4px}

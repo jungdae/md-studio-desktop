@@ -171,3 +171,22 @@ body.dark #editor.paper-layout .toastui-editor-ww-container .mds-scroll {backgro
   user-select:none;
   position:relative;
 }
+/* Spacer rows split a table at a page boundary. Their cell draws no borders, but in the
+   collapsing border model the neighbouring rows' vertical borders would still run through
+   the spacer (across the page gap). Hide those vertical borders on both sides of the spacer;
+   the rows keep their horizontal borders, so the page ends with a clean bottom line. */
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror tr.mds-row-gap > td {
+  border:0 !important;
+  padding:0 !important;
+  background:transparent !important;
+}
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror tr:has(+ tr.mds-row-gap) > * {
+  border-left-color:transparent !important;
+  border-right-color:transparent !important;
+}
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror tr.mds-row-gap + tr > * {
+  border-left-color:transparent !important;
+  border-right-color:transparent !important;
+}
+/* The table element border would run along the spacer rows across the page gap; the cells draw the outer edges. */
+#editor.paper-layout .toastui-editor-ww-container .ProseMirror table:has(tr.mds-row-gap) { border-color:transparent; }

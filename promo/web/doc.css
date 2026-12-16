@@ -251,3 +251,23 @@
   #paper.ProseMirror { white-space:normal; }
   #paper .mds-page-gap, #paper tr.mds-repeat-head { display:none !important; }
 }
+
+/* Spacer rows split a table at a page boundary. Their cell draws no borders, but in the
+   collapsing border model the neighbouring rows' vertical borders would still run through
+   the spacer (across the page gap). Hide those vertical borders on both sides of the spacer;
+   the rows keep their horizontal borders, so the page ends with a clean bottom line. */
+#paper.ProseMirror tr.mds-row-gap > td {
+  border:0 !important;
+  padding:0 !important;
+  background:transparent !important;
+}
+#paper.ProseMirror tr:has(+ tr.mds-row-gap) > * {
+  border-left-color:transparent !important;
+  border-right-color:transparent !important;
+}
+#paper.ProseMirror tr.mds-row-gap + tr > * {
+  border-left-color:transparent !important;
+  border-right-color:transparent !important;
+}
+/* The table element border would run along the spacer rows across the page gap; the cells draw the outer edges. */
+#paper.ProseMirror table:has(tr.mds-row-gap) { border-color:transparent; }
