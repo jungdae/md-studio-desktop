@@ -122,3 +122,8 @@ dialog#lightbox img{max-height:84vh;width:auto}
 }
 .guide-content .note{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:10px 16px;margin:14px 0;background:var(--paper)}
 .guide-content .note p{margin:4px 0}
+
+/* sample documents: stacked, original sample on top */
+.sample-docs{display:inline-flex;flex-direction:column;align-items:stretch;gap:8px;vertical-align:middle}
+.sample-docs .btn{justify-content:flex-start}
+.hero-actions .sample-docs{align-self:flex-start}
