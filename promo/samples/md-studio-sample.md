@@ -63,7 +63,7 @@ for person in ["민수", "지은", ""]:
 
 ## 4. 링크와 인용
 
-자세한 사용법은 [MD Studio 사용자 가이드](https://github.com/jungdae/md-studio-desktop)를 참고하세요. 링크는 문서 안에서 파란색으로 표시됩니다.
+표 편집과 인쇄 방법은 [MD Studio 사용자 가이드](https://md-studio-desktop.vercel.app/guide/)에서 확인하세요.
 
 > 좋은 문서는 읽는 사람이 필요한 내용을 빨리 찾게 해 줍니다.
 > 제목의 단계를 지키고, 한 문단에는 하나의 내용만 담아 보세요.

@@ -1,4 +1,5 @@
 require('esbuild').buildSync({
+ define:{__APP_VERSION__:JSON.stringify(require('./package.json').version)},
  entryPoints:['renderer.js'],external:['./pdf.min.mjs'],bundle:true,minify:true,outfile:'bundle.js',legalComments:'inline'
 })
 const fs=require('node:fs')

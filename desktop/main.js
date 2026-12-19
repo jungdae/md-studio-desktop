@@ -198,16 +198,34 @@ const api={
   clearDraft(k);docs.delete(k)
  },
  clearDraft:k=>clearDraft(registry(k).id),
- draft:(k,value)=>{const d=registry(k);write(draftPath(k),JSON.stringify({...value,path:d.path,hash:d.hash}))},
- recover:k=>{
+ draft:(k,value)=>{
+   const d=registry(k)
+   if(typeof value?.text!=='string')throw Error('임시 저장할 본문이 없습니다.')
+   const jsonText=JSON.stringify({...value,path:d.path,hash:d.hash})
+   // Keep the previous copy if a new one would exceed the recovery reader's limit.
+   if(Buffer.byteLength(jsonText)>2*archiveLimit)throw Error('임시 저장 용량을 초과했습니다. 문서를 나누어 주세요.')
+   let warning=''
+   try{checkMarkdown(value.text)}catch(e){warning=e.message}
+   write(draftPath(k),jsonText)
+   return warning
+ },
+ recover:(k,corrected)=>{
    if(!draftList().includes(k))throw Error('복구 파일을 찾지 못했습니다.')
    const data=json(draftPath(k),null)
-   if(!data)throw Error('임시 문서를 읽을 수 없습니다.')
-   checkMarkdown(data.text)
+   if(typeof data?.text!=='string')throw Error('임시 문서를 읽을 수 없습니다.')
+   const recovered=valid(data.path)?path.basename(data.path):'새 문서'
+   const settings=validSettings(data.settings)?data.settings:undefined
+   if(corrected!==undefined){
+     checkMarkdown(corrected)
+     // Use a new document ID so saving or closing this copy cannot delete the original draft.
+     return {...blank(),text:corrected,recovered,settings:settings&&{...settings,meta:undefined}}
+   }
+   try{checkMarkdown(data.text)}catch(e){
+     return {plainText:data.text,warning:e.message}
+   }
    const d={id:k,path:'',hash:'',eol:'\n'}
    docs.set(k,d)
-   return {...d,text:data.text,settings:validSettings(data.settings)?data.settings:undefined,
-     recovered:valid(data.path)?path.basename(data.path):'새 문서'}
+   return {...d,text:data.text,settings,recovered}
  },
  discard:k=>{if(draftList().includes(k)&&!docs.has(k))clearDraft(k)},
  backups:k=>copies(registry(k).path),

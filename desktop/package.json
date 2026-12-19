@@ -1,6 +1,6 @@
 {
   "name": "md-studio-desktop",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Offline Markdown editor",
   "main": "main.js",
   "scripts": {
@@ -41,6 +41,9 @@
     "tar": "8.1.9",
     "@toast-ui/editor": {
       "dompurify": "$dompurify"
+    },
+    "app-builder-lib": {
+      "semver": "7.8.6"
     }
   }
 }

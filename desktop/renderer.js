@@ -166,19 +166,28 @@ async function draftAll(){
  for(const d of tabs){
   if(!d.dirty||d.draftRev===d.rev)continue
   const rev=d.rev
-  await run('draft',d.id,payload(d))
-  d.draftRev=rev;d.draftTime=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})
+  try{
+   const warning=await run('draft',d.id,payload(d))
+   if(d.rev!==rev||!d.dirty)continue
+   d.draftWarning=warning
+   d.draftRev=rev;d.draftTime=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})
+  }catch(e){
+   d.draftTime=''
+   error(e)
+  }
  }
  status()
 }
 function status(){
  if(!current)return
  const d=current,s=pagination.status()
- $('status').textContent=d.external?'외부 변경 감지':d.dirty?(d.draftTime?'임시 저장 '+d.draftTime:'수정 중'):d.path?'저장됨':'새 문서'
- $('status').title=d.path||title(d)
+ const plain=d.dirty&&d.draftTime&&d.draftWarning
+ const saved=plain?'임시 저장 · 텍스트로 복구':'임시 저장 '+d.draftTime
+ $('status').textContent=d.external?'외부 변경 감지':d.dirty?(d.draftTime?saved:'수정 중'):d.path?'저장됨':'새 문서'
+ $('status').title=plain?d.draftWarning:d.path||title(d)
  $('count').textContent=d.text.length.toLocaleString()+'자'
  $('position').textContent=d.settings.paper+(d.settings.paperView&&!editor.isMarkdownMode()?'   '+s.page+' / '+s.pages+'쪽':'')
- document.title=(d.dirty?'● ':'')+title(d)+' — MD Studio 2.0.3'
+ document.title=(d.dirty?'● ':'')+title(d)+' — MD Studio '+__APP_VERSION__
 }
 function drawTabs(){
  $('tabs').innerHTML=tabs.map(d=>'<div class="tab '+(d===current?'active':'')+'" title="'+esc(d.path||title(d))+'"><button class="switch">'+icon('doc',15)+'<span>'+esc(title(d))+'</span>'+(d.dirty?' •':'')+'</button><button class="closeTab" aria-label="탭 닫기">'+icon('close',14)+'</button></div>').join('')
@@ -487,11 +496,29 @@ function recovery(entries){
  if(!available.length)return notify('복구할 임시 문서가 없습니다.')
  modal('임시 문서 복구','<p>선택한 복구본은 새 탭에서 열립니다. 원본은 변경되지 않습니다.</p>'+available.map((f,i)=>'<p class="inline"><button type="button" data-resume="'+i+'">'+esc(f.name)+' 열기</button> '+new Date(f.time).toLocaleString('ko-KR')+'<button type="button" data-discard="'+i+'">삭제</button></p>').join(''))
  document.querySelectorAll('[data-resume]').forEach(b=>b.onclick=async()=>{
-  try{add(await run('recover',available[b.dataset.resume].id));b.parentElement.remove()}catch(e){alert(e.message)}
+  const id=available[b.dataset.resume].id
+  try{
+   const result=await run('recover',id)
+   if(Object.hasOwn(result,'plainText'))return recoverText(id,result)
+   add(result);b.parentElement.remove()
+  }catch(e){alert(e.message)}
  })
  document.querySelectorAll('[data-discard]').forEach(b=>b.onclick=async()=>{
   if(confirm('이 복구본을 삭제하시겠습니까?')){await run('discard',available[b.dataset.discard].id);b.parentElement.remove()}
  })
+}
+function recoverText(id,{plainText,warning}){
+ // Blocked content must never reach the Markdown renderer or the HTML template.
+ modal('일반 텍스트로 복구','<p>'+esc(warning)+'</p><p>내용을 복사하거나 문제가 되는 부분을 수정하세요. 수정한 사본은 다시 검사한 뒤 새 탭에서 엽니다. 원래 임시 문서는 복구 목록에 남습니다.</p><textarea id="recoveryText" aria-label="복구할 본문" spellcheck="false" rows="10"></textarea>',
+  '수정한 사본 열기',async()=>{
+   const result=await run('recover',id,$('recoveryText').value)
+   add(result)
+  },'<button type="button" id="selectRecovery">전체 선택</button>')
+ const input=$('recoveryText')
+ input.value=plainText
+ input.focus()
+ input.setSelectionRange(0,0)
+ $('selectRecovery').onclick=()=>input.select()
 }
 function compare(old){
  stash()
@@ -558,7 +585,7 @@ async function extra(k){
   }
  }else if(k==='ai')ai()
  else if(k==='help')modal('사용 안내','<h3>문서 작성</h3><p>왼쪽 목차에서 제목을 누르면 해당 위치로 이동합니다. 표 안에서 오른쪽 버튼을 눌러 행·열을 편집하고 셀 모양을 변경하세요. Excel의 여러 셀을 복사해서 붙여 넣을 수도 있습니다.</p><h3>저장과 복구</h3><p>Markdown은 텍스트 형식입니다. 글자색, 표 너비, 그림 크기와 용지 설정을 보관하려면 .mdstudio를 사용하세요. 복잡한 문법은 분할 모드에서 확인하세요. 임시 저장은 원본을 덮어쓰지 않습니다.</p><h3>인쇄</h3><p>Ctrl+Enter로 쪽을 나눕니다. 문단이나 표가 큰 경우 화면과 인쇄 쪽 수가 다를 수 있습니다. 최종 배치는 인쇄 미리보기에서 확인하세요.</p><h3>단축키</h3>'+Object.entries({...keys,...prefs.shortcuts}).map(([a,b])=>'<p>'+esc(labels[a])+'　'+esc(b)+'</p>').join(''))
- else if(k==='about')modal('MD Studio 정보','<img width="210" alt="MD Studio" src="'+$('logo').getAttribute('src')+'"><p>MD Studio Desktop 2.0.1 · Windows<br>Markdown 문서 작성과 인쇄를 위한 로컬 편집기</p>')
+ else if(k==='about')modal('MD Studio 정보','<img width="210" alt="MD Studio" src="'+$('logo').getAttribute('src')+'"><p>MD Studio Desktop '+esc(__APP_VERSION__)+' · Windows<br>Markdown 문서 작성과 인쇄를 위한 로컬 편집기</p>')
  else return false
  return true
 }

@@ -1,25 +1,17 @@
 # MD Studio Desktop
 
-Windows에서 설치 없이 실행하는 로컬 Markdown 편집기입니다. 웹 버전([ITDA · MD Studio](https://md-beryl-eight.vercel.app/))과는 별개의 프로그램입니다.
+Windows에서 설치 없이 실행하는 로컬 Markdown 편집기입니다. 브라우저에서 문서를 작성하고 인쇄하려면 [웹에서 바로 쓰기](https://md-studio-desktop.vercel.app/web/)를 이용하세요.
 
 - 다운로드·사용자 가이드 사이트: https://md-studio-desktop.vercel.app
 - 사용자 가이드: https://md-studio-desktop.vercel.app/guide/
 
 ## 다운로드
 
-| 항목 | 내용 |
-| --- | --- |
-| 버전 | 2.0.1 |
-| 파일 | [MD-Studio-2.0.1-Portable.exe](https://github.com/jungdae/md-studio-desktop/releases/download/v2.0.1/MD-Studio-2.0.1-Portable.exe) |
-| 지원 환경 | Windows 64비트(x64), 설치 없이 실행(포터블) |
-| 크기 | 105,168,655 바이트 (약 100.3 MiB) |
-| SHA-256 | `ae99f5d1b180da088ba83d4cee6bc0cee18b0a07a79a4824aaef60f1b1d5d9f5` |
+- [Windows x64 최신 버전 다운로드](https://md-studio-desktop.vercel.app/#download)
+- [버전별 변경 사항과 이전 버전](https://md-studio-desktop.vercel.app/versions/)
+- [GitHub 최신 릴리스](https://github.com/jungdae/md-studio-desktop/releases/latest)
 
-이 빌드는 코드 서명 인증서가 없어 Windows SmartScreen에서 "Windows의 PC 보호" 경고가 나올 수 있습니다. 실행 전에 받은 파일의 SHA-256 값이 위 값과 같은지 확인하세요.
-
-```powershell
-Get-FileHash .\MD-Studio-2.0.1-Portable.exe -Algorithm SHA256
-```
+현재 Windows용 빌드에는 코드 서명이 없습니다. 실행 전에 [파일 확인 방법](https://md-studio-desktop.vercel.app/guide/#verify)을 따라 받은 파일의 SHA-256과 해당 버전의 검증값을 대조하세요.
 
 ## 사용 방법
 
@@ -55,3 +47,10 @@ Get-FileHash .\MD-Studio-2.0.1-Portable.exe -Algorithm SHA256
 ## 개발
 
 Node.js 24와 npm을 사용합니다. `desktop/`에서 `npm ci` 후 `npm start`로 실행하고, `npm run portable`로 Windows x64 포터블 실행 파일을 만듭니다.
+
+## 버전과 배포 기록 관리
+
+1. `desktop/package.json`과 잠금 파일의 버전은 `npm version patch --no-git-tag-version`으로 함께 올립니다. 창 제목과 앱 정보, 출력 폴더, 포터블 파일명에는 이 버전이 쓰입니다.
+2. 데스크톱 테스트와 빌드를 완료하고 최종 실행 파일의 크기 및 SHA-256을 확인합니다. `promo/release.json`에서 직전 버전의 정보와 변경 사항을 `history` 맨 앞에 옮기고 새 배포 정보를 입력합니다. 날짜는 한국 시간 기준입니다.
+3. `node promo/build.mjs`는 같은 배포 정보로 홈과 가이드, 버전 관리 페이지의 다운로드 및 검증 링크를 생성합니다. `promo`에서 `npm install --no-save --package-lock=false playwright-core`로 브라우저 검사 도구를 준비한 뒤 `node tests/web.cjs`를 실행합니다. Chrome 또는 Edge를 사용합니다.
+4. GitHub Releases에 해당 버전 태그로 포터블 파일과 SHA-256 검증 파일을 게시한 후 사이트를 배포합니다. 공개 링크의 파일 크기와 검증값을 다시 대조합니다.

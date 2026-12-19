@@ -1,17 +1,17 @@
-import {readFileSync, writeFileSync, mkdirSync, copyFileSync,statSync} from 'node:fs'
-import {createHash} from 'node:crypto'
+import {readFileSync, writeFileSync, mkdirSync, copyFileSync} from 'node:fs'
+import {assetUrl,versionPage} from './versions.mjs'
 import {fileURLToPath} from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const read=path=>readFileSync(path,'utf8')
-const {file,version,size,sha256}=JSON.parse(read('release.json'))
+const release=JSON.parse(read('release.json'))
+const {file,version,size,sha256}=release
 // The Windows exe is published as a GitHub Release asset, not committed to this repo.
-const RELEASE_BASE='https://github.com/jungdae/md-studio-desktop/releases/download/v'+version+'/'
-const downloadUrl=RELEASE_BASE+file
-const shaUrl=RELEASE_BASE+file+'.sha256'
+const downloadUrl=assetUrl(release)
+const shaUrl=downloadUrl+'.sha256'
 if(!/^\d+\.\d+\.\d+$/.test(version)||file!=='MD-Studio-'+version+'-Portable.exe')throw Error('Invalid release filename')
 
-for(const dir of ['assets','guide','download','web','web/vendor'])mkdirSync('dist/'+dir,{recursive:true})
+for(const dir of ['assets','guide','versions','download','web','web/vendor'])mkdirSync('dist/'+dir,{recursive:true})
 const assets=['logo-primary.svg','logo-reverse.svg','symbol-primary.svg','pretendard.woff2','pretendard-license.txt',
   '01-editor.png','03-split.png','04-dark.png','05-templates.png','06-print.png','08-table.png','09-compare.png']
 for(const name of assets)copyFileSync('assets/'+name,'dist/assets/'+name)
@@ -41,8 +41,9 @@ const symbols={
 }
 const header=read('header.html'),footer=read('footer.html')
 const vars={file,version,sha256,size:(size/1048576).toFixed(1),bytes:size.toLocaleString('en-US')}
-for(const page of ['index.html','guide/index.html','web/index.html']){
-  const html=read(page).replace('<!--HEADER-->',header).replace('<!--FOOTER-->',footer)
+for(const page of ['index.html','guide/index.html','web/index.html','versions/index.html']){
+  const template=page==='versions/index.html'?versionPage(read(page),release):read(page)
+  const html=template.replace('<!--HEADER-->',header).replace('<!--FOOTER-->',footer)
     .replace('</head>','<link rel="icon" href="/assets/symbol-primary.svg" type="image/svg+xml">\n  <link rel="preload" href="/assets/pretendard.woff2" as="font" type="font/woff2" crossorigin>\n</head>')
     .replaceAll('href="/download/{{file}}"','href="'+downloadUrl+'"')
     .replaceAll('href="/download/{{file}}.sha256"','href="'+shaUrl+'"')

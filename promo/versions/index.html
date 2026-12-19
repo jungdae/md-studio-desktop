@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>버전 관리 · MD Studio {{version}} 변경 사항 및 이전 버전</title>
+  <meta name="description" content="MD Studio의 최신 Windows 버전과 웹 편집기의 변경 사항을 확인하세요. 버전별 실행 파일, 배포 날짜 및 SHA-256 검증값을 제공합니다.">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+</head>
+<body class="versions-page">
+  <!--HEADER-->
+  <main class="wrap version-main" id="main">
+    <header class="version-head">
+      <div>
+        <p class="eyebrow">MD Studio Desktop</p>
+        <h1>버전 관리</h1>
+        <p>Windows x64용 앱과 웹 편집기의 변경 사항을 확인하세요.</p>
+      </div>
+      <a class="btn primary" href="/download/{{file}}" download>{{windows}} 최신 버전 다운로드 <small>v{{version}}</small></a>
+    </header>
+    <div class="version-layout">
+      <aside class="version-side">
+        <nav aria-label="버전별 바로가기"><!--VERSION_LINKS--></nav>
+        <a class="check-guide" href="/guide/#verify">다운로드 파일 확인 방법 {{arrow}}</a>
+      </aside>
+      <div class="timeline"><!--VERSION_ENTRIES--></div>
+    </div>
+  </main>
+  <!--FOOTER-->
+</body>
+</html>

@@ -15,7 +15,7 @@
   <script src="/web/pages.js" defer></script>
   <script src="/web/app.js" defer></script>
 </head>
-<body class="web-app" data-mode="view">
+<body class="web-app" data-mode="split">
 <!--HEADER-->
 <main id="main" class="web-main">
   <div class="web-bar" role="toolbar" aria-label="문서 도구">
@@ -23,12 +23,13 @@
       <button type="button" id="btn-new" class="wb" title="새 문서 (Ctrl+N)" aria-label="새 문서"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg><span>새 문서</span></button>
       <button type="button" id="btn-open" class="wb" title="MD 파일 열기 (Ctrl+O)" aria-label="MD 파일 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>열기</span></button>
       <button type="button" id="btn-sample" class="wb" title="샘플 MD 열기" aria-label="샘플 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2.7-10-1v14c4-1.7 7-1 10 1 3-2 6-2.7 10-1V5c-4-1.7-7-1-10 1zm0 0v14"/></svg><span>샘플 열기</span></button>
+      <button type="button" id="btn-drafts" class="wb" aria-haspopup="dialog" aria-controls="drafts" title="저장된 초안 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2"/></svg><span>초안</span></button>
       <input type="file" id="file" accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" hidden>
     </div>
     <div class="web-doc" title="현재 문서"><span id="doc-name">새 문서</span></div>
     <div class="web-group web-modes" role="group" aria-label="편집 모드">
-      <button type="button" class="wb toggle" id="btn-split" aria-pressed="false" title="분할 편집: 왼쪽 원문, 오른쪽 미리 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>분할 편집</span></button>
-      <button type="button" class="wb toggle" id="btn-view" aria-pressed="true" title="보기 전용"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>보기 전용</span></button>
+      <button type="button" class="wb toggle" id="btn-split" aria-label="분할 편집" aria-pressed="true" title="분할 편집"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span><span>분할 </span>편집</span></button>
+      <button type="button" class="wb toggle" id="btn-view" aria-label="보기 전용" aria-pressed="false" title="보기 전용"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>보기<span> 전용</span></span></button>
     </div>
     <div class="web-group">
       <button type="button" id="btn-save" class="wb" title="MD 저장 (Ctrl+S)" aria-label="MD 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>MD 저장</span></button>
@@ -39,7 +40,7 @@
     <button type="button" role="tab" id="tab-source" aria-controls="pane-source" aria-selected="true">원문</button>
     <button type="button" role="tab" id="tab-preview" aria-controls="pane-preview" aria-selected="false">미리 보기</button>
   </div>
-  <div class="web-panes" data-tab="preview">
+  <div class="web-panes" data-tab="source">
     <section class="pane pane-source" id="pane-source" aria-label="마크다운 원문">
       <textarea id="source" spellcheck="false" aria-label="마크다운 원문" placeholder="여기에 마크다운을 입력하거나, MD 파일을 끌어다 놓으세요."></textarea>
     </section>
@@ -50,10 +51,15 @@
   </div>
   <div class="web-status">
     <p class="web-note">설치 없이 쓰는 가벼운 버전입니다. 한글/Word 내보내기 등 전체 기능은 데스크톱 앱에서 <a href="/download/{{file}}" download>{{download}} 다운로드</a></p>
-    <span class="web-meta"><span id="save-state">브라우저에 자동 저장</span> · <span id="page-state">A4 1쪽</span></span>
+    <span class="web-meta"><span id="save-state" role="status">브라우저에 자동 저장</span> · <span id="page-state">A4 1쪽</span></span>
   </div>
   <p class="sr-only" id="live" role="status" aria-live="polite"></p>
 </main>
+<dialog id="drafts" aria-labelledby="drafts-title">
+  <form method="dialog"><h2 id="drafts-title">저장된 초안</h2><button class="wb" autofocus>닫기</button></form>
+  <p>이 브라우저에만 저장됩니다. 초안을 선택하면 사본이 열립니다. 중요한 문서는 ‘MD 저장’으로 내려받으세요.</p>
+  <div id="draft-list"></div>
+</dialog>
 <!--FOOTER-->
 </body>
 </html>

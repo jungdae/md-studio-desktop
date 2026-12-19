@@ -1,8 +1,8 @@
-# MD Studio Desktop 2.0.3
+# MD Studio Desktop
 
-Windows에서 사용하는 로컬 Markdown 편집기입니다. 상위 Next.js 웹 앱은 별도로 유지됩니다.
+Windows에서 사용하는 로컬 Markdown 편집기입니다.
 
-Windows x64에서는 [MD Studio 2.0.2 실행 파일](dist/2.0.2/MD-Studio-2.0.2-Portable.exe) 하나로 설치 없이 실행합니다. 창 제목 끝에서 버전을 확인하세요. 설정과 복구 파일은 Windows 사용자 계정에 저장됩니다. 이전 실행 파일에는 이번 수정이 포함되어 있지 않습니다. 이 빌드는 코드 서명 인증서가 없어 Windows가 게시자를 확인하지 못할 수 있습니다.
+Windows x64에서는 [최신 실행 파일](https://md-studio-desktop.vercel.app/#download) 하나로 설치 없이 실행합니다. 실행 전에 [파일 확인 방법](https://md-studio-desktop.vercel.app/guide/#verify)을 참고하세요. 코드 서명이 없어 Windows가 게시자를 확인하지 못할 수 있습니다. 창 제목 또는 도움말의 앱 정보에서 버전을 확인하고 [버전 관리](https://md-studio-desktop.vercel.app/versions/)에서 변경 내용을 볼 수 있습니다. 설정과 복구 파일은 Windows 사용자 계정에 저장됩니다.
 
 ## 파일 보호와 사용 제한
 
@@ -21,9 +21,10 @@ Windows x64에서는 [MD Studio 2.0.2 실행 파일](dist/2.0.2/MD-Studio-2.0.2-
 
 ## 실행과 테스트
 
-Node.js 24와 npm을 사용합니다. desktop 폴더에서 처음에 npm ci로 의존성을 설치한 다음 npm start를 실행합니다. 현재 작업 폴더에는 이미 의존성이 설치돼 있습니다. npm start는 JavaScript와 CSS를 묶은 뒤 기존 Electron 런타임에서 실행합니다.
+Node.js 24와 npm을 사용합니다. desktop 폴더에서 처음에 npm ci로 의존성을 설치한 다음 npm start를 실행합니다. npm start는 JavaScript와 CSS를 묶은 뒤 Electron 런타임에서 실행합니다.
 
 - npm test는 격리된 임시 사용자 프로필에서 예시 문서를 열고 편집, 탭 전환, 검색, 미리보기, 저장, 버전 백업과 설정 복원을 검사합니다.
+- 테스트 이미지는 dist/test-screens에 저장합니다. 갤러리의 screens 이미지를 갱신할 때만 `npm test -- --refresh-screens`를 사용하세요.
 - npm run test:toolbar는 두 모드에서 목록과 인용 등 16가지 서식 조합, 실행 취소와 다시 실행, 선택 영역, 링크 변경과 최근 문서 비우기를 검사합니다.
 - npm run test:security는 파일 경로, 문서 내용, 전용 문서 구조 및 이미지 형식 검사를 실행합니다.
 - npm run portable은 Windows x64용 단일 실행 파일을 생성합니다.
@@ -41,6 +42,8 @@ Node.js 24와 npm을 사용합니다. desktop 폴더에서 처음에 npm ci로 �
 서식 → 현재 문서 서식에서 지금 편집하는 문서의 용지와 글꼴을 변경합니다. 설정 → 환경 설정에서 이후 문서 기본값, 사용자 양식, 테마, 단축키, 자동 복구 주기와 이전 버전 개수를 정합니다. 프로그램 시작 시 기본 양식, 최근 문서 또는 양식 선택 화면을 열 수 있습니다.
 
 ## 저장 형식과 복구
+
+임시 문서가 파일 검사에 통과하지 못하면 상태 표시줄에 ‘임시 저장 · 텍스트로 복구’가 나타납니다. 복구 화면에서 원문을 복사하거나 문제 부분을 고친 뒤 검사에 통과한 사본을 새 탭으로 열 수 있습니다. 원래 임시 문서는 별도로 보관됩니다.
 
 - .md와 .markdown은 UTF-8입니다. 다른 프로그램과 함께 사용하는 경우에 적합합니다. 직접 편집 시 Markdown 표현과 공백이 정규화될 수 있습니다. 복잡한 원문은 분할 화면에서 확인하세요.
 - .mdstudio는 document.md와 manifest.json을 담은 ZIP입니다. 표 너비, 선택 글자 모양, 그림 크기, 문서 설정을 보관합니다. 분할 모드에서 구조를 크게 변경하면 위치 기반 서식이 바뀔 수 있습니다.

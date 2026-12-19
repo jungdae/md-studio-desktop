@@ -8,7 +8,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="MD Studio · 마크다운을 문서처럼">
   <meta property="og:description" content="설치 없이 실행하는 Windows용 마크다운 편집기. 직접 편집, 표와 체크리스트, A4 인쇄를 만나보세요.">
-  <meta property="og:image" content="/assets/01-editor.png">
+  <meta property="og:image" content="https://md-studio-desktop.vercel.app/assets/01-editor.png">
   <link rel="stylesheet" href="/site.css">
   <script src="/site.js" defer></script>
 </head>
@@ -45,19 +45,19 @@
           <path d="M44 176c-34 17 5 13 39 4s49-9 37-1c-11 8-21 15 41 5" stroke="#2D8778" stroke-width="4"/>
         </g>
       </svg>
-      <a class="badge" href="#download"><i></i> MD Studio {{version}} <span>Windows용</span> {{arrow}}</a>
+      <a class="badge" href="/versions/"><i></i> MD Studio {{version}} <span>변경 사항</span> {{arrow}}</a>
       <h1 id="hero-title">마크다운을 <span>문서처럼<svg aria-hidden="true" viewBox="0 0 295 24" preserveAspectRatio="none"><path fill="currentColor" d="M2 14C58 1 191-4 278 7Q297 10 293 16Q290 19 274 17C163 6 74 14 10 22Q0 23 2 14Z"/></svg></span></h1>
-      <p class="lead">제목과 표를 보면서 바로 편집하고 내 PC에 저장하세요.<br>A4 인쇄부터 PDF, 한글, Word 내보내기까지 한곳에서.</p>
+      <p class="lead">제목과 표를 바로 편집하고 내 PC에 저장하세요.<br>A4 인쇄와 PDF·한글·Word 내보내기도 가능합니다.</p>
       <div class="hero-actions">
         <a class="btn primary" href="/download/{{file}}" download>{{windows}} Windows용 다운로드</a>
         <a class="btn secondary" href="/web/">{{pen}} 웹에서 바로 쓰기</a>
         <a class="btn secondary" href="/guide/">{{book}} 사용자 가이드</a>
-        <div class="sample-docs">
-          <a class="btn secondary" href="/samples/md-studio-sample.md" download="md-studio-sample.md" title="샘플 MD 문서" aria-label="샘플1: 샘플 MD 문서">{{download}} 샘플1</a>
-          <a class="btn secondary" href="/samples/md-studio-desktop-vibe-prompt.md" download="md-studio-desktop-vibe-prompt.md" title="MD Studio Desktop 바이브코딩 프롬프트" aria-label="샘플2: MD Studio Desktop 바이브코딩 프롬프트">{{download}} 샘플2</a>
-        </div>
       </div>
       <p class="byline">Windows x64 <b>·</b> {{size}} MiB <b>·</b> 설치 없이 실행</p>
+      <div class="sample-docs">
+        <a href="/samples/md-studio-sample.md" download>{{download}} 샘플1 · 예제 문서</a>
+        <a href="/samples/md-studio-desktop-vibe-prompt.md" download>{{download}} 샘플2 · 바이브코딩 프롬프트</a>
+      </div>
     </section>
     <section class="showcase" aria-label="프로그램 화면 둘러보기">
       <div class="modes" role="group" aria-label="미리 볼 화면">
@@ -99,12 +99,13 @@
         <h2>MD Studio {{version}}</h2>
         <p>파일을 저장한 뒤 두 번 클릭하면 바로 시작할 수 있습니다.</p>
         <a class="btn primary" href="/download/{{file}}" download>{{download}} 실행 파일 다운로드 <small>{{size}} MiB</small></a>
+        <p><a href="/versions/">변경 사항과 이전 버전 보기 {{arrow}}</a></p>
       </div>
       <div class="verify">
         <h3>다운로드 파일 확인</h3>
         <p>코드 서명이 없는 버전입니다. Windows에서 게시자 확인 경고가 나타날 수 있으니 실행 전 파일의 SHA-256 값을 확인하세요.</p>
         <div class="digest"><code id="hash">{{sha256}}</code><button id="copy" aria-label="SHA-256 복사">{{copy}}</button></div>
-        <div class="verify-links"><a href="/guide/#start">파일 확인 방법 {{arrow}}</a><a href="/download/{{file}}.sha256" download>검증 파일 받기 {{download}}</a></div>
+        <div class="verify-links"><a href="/guide/#verify">파일 확인 방법 {{arrow}}</a><a href="/download/{{file}}.sha256" download>검증 파일 받기 {{download}}</a></div>
         <span role="status" id="feedback"></span>
       </div>
     </div>
