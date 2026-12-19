@@ -1,4 +1,5 @@
-const {app,BrowserWindow,ipcMain,Menu,dialog,protocol}=require('electron')
+const {app,BrowserWindow,ipcMain,Menu,dialog,protocol,shell}=require('electron')
+const {createUpdateChecker,VERSIONS_URL}=require('./updates')
 const {validName,assertPath,readBounded,readDocument,checkMarkdown,unsafeLink,textLimit,archiveLimit}=require('./guard')
 const home='mdstudio://app/index.html'
 protocol.registerSchemesAsPrivileged([{scheme:'mdstudio',privileges:{standard:true,secure:true,supportFetchAPI:true}}])
@@ -165,7 +166,16 @@ async function localAI(model,prompt){
  const data=await res.json()
  return model?data.response:data.models.map(m=>m.name).filter(n=>!n.includes('cloud'))
 }
+const updateCache=path.join(root,'update-check.json')
+const checkUpdates=createUpdateChecker({
+ version:require('./package.json').version,
+ readCache:()=>json(updateCache,null),
+ writeCache:entry=>write(updateCache,JSON.stringify(entry)),
+ ...(test?{fetchImpl:async()=>Response.json({version:'99.0.0',title:'테스트 변경 사항'})}:{})
+})
 const api={
+ checkUpdates:automatic=>automatic===true&&prefs.autoUpdates!==true?null:checkUpdates(automatic===true),
+ openVersions:()=>test?VERSIONS_URL:shell.openExternal(VERSIONS_URL),
  init:()=>({prefs,recent,start:process.argv.find(valid),drafts:draftList().flatMap(draftInfo)}),
  checkLink:url=>typeof url==='string'&&/^https?:\/\//i.test(url)&&!unsafeLink(url),
  prefs:v=>{

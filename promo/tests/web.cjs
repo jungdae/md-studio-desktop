@@ -88,15 +88,29 @@ test('모든 상단 메뉴에서 버전 관리와 바로 쓰기만 연결하고 
 })
 
 for (const width of [1440, 390]) {
-  test(width + 'px에서 바로 편집하고 미리 볼 수 있다', async t => {
+  test(width + 'px에서 원문만 편집되고 미리 보기와 보기 전용 화면은 읽기 전용이다', async t => {
     const page = await open(await session(t, width))
     const input = page.locator('#source')
+    const heading = page.locator('#paper h1')
     assert.ok(await input.isVisible() && await input.isEditable())
     await input.fill('# 첫 회의록')
     if (width === 390) await page.click('#tab-preview')
-    await page.locator('#paper h1').filter({ hasText: '첫 회의록' }).waitFor()
-    if (width === 390) await page.click('#tab-source')
-    assert.equal(await input.inputValue(), '# 첫 회의록')
+    await heading.filter({ hasText: '첫 회의록' }).waitFor()
+    async function verifyReadOnly() {
+      await heading.click()
+      assert.equal(await heading.evaluate(el => el.isContentEditable), false)
+      await page.keyboard.type('preview edit')
+      assert.equal(await heading.textContent(), '첫 회의록')
+      assert.equal(await input.inputValue(), '# 첫 회의록')
+    }
+    await verifyReadOnly()
+    await page.click('#btn-view')
+    assert.ok(await input.isHidden())
+    await verifyReadOnly()
+    await page.click('#btn-split')
+    await input.fill('# 수정한 회의록')
+    if (width === 390) await page.click('#tab-preview')
+    await heading.filter({ hasText: '수정한 회의록' }).waitFor()
   })
 }
 
@@ -154,6 +168,13 @@ test('파일을 연 뒤에도 기존 초안을 사본으로 다시 열 수 있�
   await saveDraft(page, '사본에서 수정')
   await page.click('#btn-drafts')
   assert.equal(await page.locator('.draft-open').filter({hasText:'파일을 열기 전의 회의록'}).count(), 1)
+})
+
+test('업데이트 확인 파일에는 현재 배포 버전과 제목만 포함된다', () => {
+  const { version, title } = require('../release.json')
+  const latest = fs.readFileSync(path.join(dist, 'latest.json'), 'utf8')
+  assert.deepEqual(JSON.parse(latest), { version, title })
+  assert.ok(latest.endsWith('\n'))
 })
 
 test('앱, 사이트, 버전 이력과 파일 검증 안내가 같은 배포를 가리킨다', async t => {

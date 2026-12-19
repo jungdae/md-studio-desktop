@@ -15,6 +15,12 @@
       ]
     },
     {
+      "source": "/latest.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
       "source": "/download/(.*).exe",
       "headers": [
         { "key": "Content-Disposition", "value": "attachment" },

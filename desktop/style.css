@@ -15,6 +15,9 @@ body.dark{--bg:#192728;--paper:#213234;--ink:#e9f2ee;--muted:#abc1c0;--lineColor
 button:disabled{opacity:.5}
 button svg{flex:none}
 #quick{gap:3px}
+#updateAlert[hidden]{display:none}
+#updateAlert{margin-right:8px;background:var(--active);color:var(--accent);font-weight:600}
+#updateStatus{display:block;overflow-wrap:anywhere;line-height:1.6}
 #quick .primary{margin-left:10px}
 #nav{display:flex;gap:3px}
 #nav button{padding:6px 10px}

@@ -23,6 +23,7 @@ for(const name of ['web.css','doc.css','app.js','render.js','pages.js'])copyFile
 for(const name of ['markdown-it.umd.min.js','purify.min.js'])copyFileSync('web/vendor/'+name,'dist/web/vendor/'+name)
 for(const name of ['markdown-it-LICENSE.txt','dompurify-LICENSE.txt'])copyFileSync('web/vendor/'+name,'dist/web/vendor/'+name)
 writeFileSync('dist/download/'+file+'.sha256',sha256+'  '+file+'\n')
+writeFileSync('dist/latest.json',JSON.stringify({version:release.version,title:release.title})+'\n')
 
 const symbols={
   arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',

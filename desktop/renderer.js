@@ -409,6 +409,45 @@ async function command(key,value){
   else await editing.command(key,value)
  }catch(e){error(e)}finally{busy=false}
 }
+function updateNotice(info){
+ const button=$('updateAlert')
+ button.hidden=!info.available
+ if(info.available){
+  button.title='MD Studio '+info.version+' 변경 사항 보기'
+  button.onclick=()=>showUpdates(info)
+ }
+}
+function showUpdates(cached){
+ modal('업데이트 확인','<strong id="updateStatus" role="status"></strong>'+
+  '<p id="updateDetail"></p><p>현재 버전 '+esc(__APP_VERSION__)+' · Windows<br>'+
+  '시작 시 확인은 설정 → 환경 설정 → 일반에서 켜거나 끌 수 있습니다.</p>'+
+  '<small>공식 사이트를 브라우저에서 엽니다. 파일은 자동으로 내려받지 않습니다.</small>',
+  '',null,'<button type="button" id="retryUpdate">다시 확인</button>'+
+  '<button type="button" id="openVersions" class="primary">변경 내역 및 다운로드 ↗</button>')
+ const status=$('updateStatus'),detail=$('updateDetail'),retry=$('retryUpdate')
+ const render=info=>{
+  updateNotice(info)
+  status.textContent=info.available?'새 버전 '+info.version+'을 사용할 수 있습니다.':
+   info.version===__APP_VERSION__?'최신 버전을 사용 중입니다.':'현재 버전이 배포 버전보다 앞서 있습니다.'
+  detail.textContent=info.title+' · '+new Date(info.checkedAt).toLocaleString('ko-KR')+' 확인'
+ }
+ retry.onclick=async()=>{
+  retry.disabled=true
+  status.textContent='최신 버전을 확인하고 있습니다…'
+  detail.textContent=''
+  try{render(await run('checkUpdates',false))}
+  catch{
+   status.textContent='새 버전을 확인할 수 없습니다.'
+   detail.textContent='인터넷 연결을 확인한 뒤 다시 시도하세요. 오프라인에서도 문서를 편집할 수 있습니다.'
+  }finally{retry.disabled=false}
+ }
+ $('openVersions').onclick=async()=>{
+  try{await run('openVersions')}
+  catch{detail.textContent='브라우저를 열 수 없습니다. https://md-studio-desktop.vercel.app/versions/ 에서 확인하세요.'}
+ }
+ if(cached)render(cached)
+ else retry.click()
+}
 async function start(){
  const init=await run('init')
  prefs={...structuredClone(defaults),...init.prefs}
@@ -423,6 +462,9 @@ async function start(){
  else if(!init.start&&prefs.start==='recent')command('recent')
  else if(!init.start&&prefs.start==='choose')command('choose')
  document.body.dataset.ready='yes'
+ if(prefs.autoUpdates===true)run('checkUpdates',true).then(info=>{
+  if(info&&prefs.autoUpdates===true)updateNotice(info)
+ }).catch(()=>{/* Offline startup must stay silent. */})
 }
 setInterval(()=>{if(current&&!busy)status()},1500)
 window.studio.on(key=>{if(key==='quit')quit()})
@@ -584,6 +626,7 @@ async function extra(k){
    }
   }
  }else if(k==='ai')ai()
+ else if(k==='updates')showUpdates()
  else if(k==='help')modal('사용 안내','<h3>문서 작성</h3><p>왼쪽 목차에서 제목을 누르면 해당 위치로 이동합니다. 표 안에서 오른쪽 버튼을 눌러 행·열을 편집하고 셀 모양을 변경하세요. Excel의 여러 셀을 복사해서 붙여 넣을 수도 있습니다.</p><h3>저장과 복구</h3><p>Markdown은 텍스트 형식입니다. 글자색, 표 너비, 그림 크기와 용지 설정을 보관하려면 .mdstudio를 사용하세요. 복잡한 문법은 분할 모드에서 확인하세요. 임시 저장은 원본을 덮어쓰지 않습니다.</p><h3>인쇄</h3><p>Ctrl+Enter로 쪽을 나눕니다. 문단이나 표가 큰 경우 화면과 인쇄 쪽 수가 다를 수 있습니다. 최종 배치는 인쇄 미리보기에서 확인하세요.</p><h3>단축키</h3>'+Object.entries({...keys,...prefs.shortcuts}).map(([a,b])=>'<p>'+esc(labels[a])+'　'+esc(b)+'</p>').join(''))
  else if(k==='about')modal('MD Studio 정보','<img width="210" alt="MD Studio" src="'+$('logo').getAttribute('src')+'"><p>MD Studio Desktop '+esc(__APP_VERSION__)+' · Windows<br>Markdown 문서 작성과 인쇄를 위한 로컬 편집기</p>')
  else return false

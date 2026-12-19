@@ -11,6 +11,7 @@ electronFuses:
   grantFileProtocolExtraPrivileges: false
 files:
   - main.js
+  - updates.js
   - guard.js
   - media.js
   - preload.js

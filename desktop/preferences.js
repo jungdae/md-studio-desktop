@@ -10,7 +10,7 @@ export const templates={
  '작업 체크리스트':'# 작업 체크리스트\n\n## 작업 전\n\n- [ ] 일정 확인\n- [ ] 담당자 지정\n\n## 작업 후\n\n- [ ] 결과 확인\n- [ ] 공유'
 }
 export const docDefaults={startMode:'wysiwyg',font:fonts[0],size:11,spacing:165,paragraph:6,zoom:100,paper:'A4',landscape:false,margin:18,header:'',footer:'',pageNumbers:true,paperView:true,tableHeader:'#f2efe8',tableBorder:'#d4cfc7',tablePadding:4,headingSizes:[21,16,14,13,12,11],headingColors:Array(6).fill('#202d30')}
-export const defaults={...docDefaults,theme:'light',start:'blank',templateName:'빈 문서',custom:{},folder:'',autosave:30,backups:10,shortcuts:{},side:'outline',remember:true}
+export const defaults={...docDefaults,theme:'light',start:'blank',templateName:'빈 문서',custom:{},folder:'',autosave:30,backups:10,shortcuts:{},side:'outline',remember:true,autoUpdates:false}
 export function docOptions(s){
  const v={}
  for(const [k,d] of Object.entries(docDefaults)){
@@ -46,7 +46,8 @@ export function editPreferences({prefs,doc,markdown,commands,keys,save,section='
  function form(){
  const row=(key,label,items)=>'<label>'+label+(typeof items==='object'&&!Array.isArray(items)?'<select data-field="'+key+'">'+choices(items,draft[key])+'</select>':'<input data-field="'+key+'" '+(Array.isArray(items)?'type="number" required min="'+items[0]+'" max="'+items[1]+'"':'type="'+(items||'text')+'"')+' value="'+esc(draft[key])+'" '+(draft[key]===true?'checked':'')+'>')+'</label>'
  const panes={
- '일반':()=>row('theme','화면 테마',{light:'밝게',dark:'어둡게',auto:'Windows 설정'})+row('start','시작 화면',{blank:'기본 양식',recent:'최근 문서',choose:'양식 선택'})+row('side','시작 사이드바',{outline:'목차',recent:'최근 문서',files:'파일',off:'닫기'})+row('remember','마지막 읽은 위치 기억','checkbox'),
+ '일반':()=>row('theme','화면 테마',{light:'밝게',dark:'어둡게',auto:'Windows 설정'})+row('start','시작 화면',{blank:'기본 양식',recent:'최근 문서',choose:'양식 선택'})+row('side','시작 사이드바',{outline:'목차',recent:'최근 문서',files:'파일',off:'닫기'})+row('remember','마지막 읽은 위치 기억','checkbox')+
+  row('autoUpdates','시작 시 업데이트 확인','checkbox')+'<p class="full">앱을 시작할 때 공식 사이트에서 새 버전을 확인합니다. 최근 24시간 이내에 확인했다면 저장된 결과를 사용합니다. 문서 내용과 파일명은 보내지 않습니다.</p>',
  '편집':()=>row('startMode','편집 모드',{wysiwyg:'직접 편집',split:'분할'})+row('font','글꼴',opts(fonts))+row('size','본문 크기 (pt)',[8,24])+row('spacing','줄 간격 (%)',[110,250])+row('paragraph','문단 간격 (pt)',[0,36])+row('zoom','화면 확대 (%)',[60,180]),
  '제목':()=>draft.headingSizes.map((s,i)=>'<label>제목 '+(i+1)+' (pt)<input type="number" min="8" max="72" required data-heading="'+i+'" value="'+esc(s)+'"></label><label>색상<input type="color" data-color="'+i+'" value="'+esc(draft.headingColors[i])+'"></label>').join(''),
  '표':()=>row('tableHeader','머리글 배경','color')+row('tableBorder','테두리','color')+row('tablePadding','셀 여백 (pt)',[0,24]),
