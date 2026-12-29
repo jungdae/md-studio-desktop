@@ -66,14 +66,25 @@
     else $('drive-panel-message').textContent = '';
   }
 
+  // Drive actions unlock only after signing in with the user's own Google account.
+  function signedIn() { return !!(configured && user && !needsReconnect); }
+  function recentKey() {
+    if (!user) return '';
+    const id = user.permissionId || user.emailAddress || '';
+    return id ? RECENT + ':' + id : '';
+  }
   function recent() {
     try {
-      const a = JSON.parse(localStorage.getItem(RECENT));
+      const key = recentKey();
+      if (!key || !signedIn()) return [];
+      const a = JSON.parse(localStorage.getItem(key));
       return Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && typeof x.name === 'string').map(x => ({ id: x.id, name: x.name })).slice(0, 8) : [];
     } catch { return []; }
   }
   function writeRecent(a) {
-    try { localStorage.setItem(RECENT, JSON.stringify(a.slice(0, 8).map(x => ({ id: x.id, name: x.name })))); } catch {}
+    const key = recentKey();
+    if (!key || !signedIn()) return;
+    try { localStorage.setItem(key, JSON.stringify(a.slice(0, 8).map(x => ({ id: x.id, name: x.name })))); } catch {}
     renderRecent();
   }
   function addRecent(m) { writeRecent([{ id: m.id, name: m.name }, ...recent().filter(x => x.id !== m.id)]); }
@@ -81,14 +92,15 @@
     const list = $('drive-recent');
     list.replaceChildren();
     const items = recent();
+    if (configured && !signedIn()) { list.append(el('p', 'drive-muted', '로그인하면 내 Google Drive의 최근 파일이 표시됩니다.')); return; }
     if (!items.length) { list.append(el('p', 'drive-muted', '최근에 연 드라이브 파일이 없습니다.')); return; }
     for (const item of items) {
       const row = el('div', 'drive-recent-row');
       const open = el('button', 'wb drive-recent-open', item.name);
-      open.type = 'button'; open.title = item.name; open.disabled = !configured || signingOut;
+      open.type = 'button'; open.title = item.name; open.disabled = !signedIn() || signingOut;
       open.onclick = () => openId(item.id, null);
       const remove = el('button', 'wb drive-icon', '×');
-      remove.type = 'button'; remove.title = '최근 목록에서 제거'; remove.setAttribute('aria-label', item.name + ' 최근 목록에서 제거');
+      remove.type = 'button'; remove.disabled = !signedIn() || signingOut; remove.title = '최근 목록에서 제거'; remove.setAttribute('aria-label', item.name + ' 최근 목록에서 제거');
       remove.onclick = () => writeRecent(recent().filter(x => x.id !== item.id));
       row.append(open, remove); list.append(row);
     }
@@ -116,18 +128,33 @@
     $('drive-logout').hidden = !user && !needsReconnect;
     $('drive-reconnect').hidden = !needsReconnect && !(link && !user && configured);
     $('drive-setup').hidden = configured;
-    for (const id of ['drive-login', 'drive-open', 'drive-new', 'drive-logout']) $(id).disabled = !configured || signingOut;
+    for (const id of ['drive-login', 'drive-logout']) $(id).disabled = !configured || signingOut;
+    for (const id of ['drive-open', 'drive-new', 'drive-folder-pick', 'drive-create-submit']) {
+      if (creating && id === 'drive-create-submit') $(id).disabled = true;
+      else $(id).disabled = !signedIn() || signingOut;
+    }
+    $('drive-lock').hidden = !configured || signedIn();
     $('btn-drive').title = configured ? 'Google Drive' : 'Google Drive · 설정 필요';
     $('drive-badge').hidden = configured;
     const st = $('drive-state'), saveBtn = $('drive-save');
     st.hidden = !link; saveBtn.hidden = !link;
+    renderRecentIfChanged();
+    renderLinkState();
+  }
+  let lastRecentUser = null;
+  function renderRecentIfChanged() {
+    const current = signedIn() ? recentKey() : '';
+    if (current !== lastRecentUser) { lastRecentUser = current; renderRecent(); }
+  }
+  function renderLinkState() {
+    const st = $('drive-state'), saveBtn = $('drive-save');
     if (link) {
       st.textContent = link.readOnly ? '읽기 전용' : (link.state || '저장됨');
       st.dataset.state = link.state || '저장됨';
       st.title = link.detail || ('Google Drive · ' + link.meta.name + ' · ' + st.textContent);
-      saveBtn.disabled = link.readOnly || signingOut;
+      saveBtn.disabled = link.readOnly || signingOut || !signedIn();
     }
-    $('drive-current').hidden = !link;
+    $('drive-current').hidden = !link || !signedIn();
     if (link) {
       $('drive-current-name').textContent = link.meta.name;
       $('drive-direct').href = 'https://drive.google.com/file/d/' + encodeURIComponent(link.meta.id) + '/view';
@@ -209,7 +236,15 @@
     return authPromise;
   }
 
+  function requireLogin() {
+    if (signedIn()) return true;
+    message('Google 로그인 후 내 Google Drive를 사용할 수 있습니다.');
+    openPanel();
+    return false;
+  }
+
   async function ensure(interactive = false) {
+    if (!user) throw Object.assign(Error('먼저 Google 로그인을 해 주세요.'), { auth: true });
     if (validToken()) return token;
     if (authPromise) return authPromise;
     if (interactive) return authorize(true);
@@ -232,6 +267,7 @@
 
   async function request(url, options = {}) {
     const epoch = authEpoch;
+    if (!signedIn()) throw Object.assign(Error('먼저 Google 로그인을 해 주세요.'), { auth: true });
     let t = await ensure(false);
     for (let attempt = 0; attempt < 2; attempt++) {
       if (epoch !== authEpoch) throw Error('Google 로그인이 종료되었습니다.');
@@ -450,7 +486,7 @@
   }
 
   async function openId(id, resourceKey, preloaded) {
-    if (!configured || busy || signingOut) return;
+    if (!configured || busy || signingOut || !requireLogin()) return;
     busy = true;
     try {
       await ensure(true);
@@ -520,7 +556,7 @@
   }
 
   async function openPicker() {
-    if (!configured || busy || activePicker || signingOut) return;
+    if (!configured || busy || activePicker || signingOut || !requireLogin()) return;
     try {
       const auth = ensure(true);
       const picker = loadPicker();
@@ -536,7 +572,7 @@
     $('drive-folder-root').hidden = !folder;
   }
   async function newDialog() {
-    if (!configured || creating || signingOut) return;
+    if (!configured || creating || signingOut || !requireLogin()) return;
     try {
       await ensure(true);
       closePanel();
@@ -551,6 +587,7 @@
   }
 
   async function chooseFolder() {
+    if (!requireLogin()) return;
     try {
       await Promise.all([ensure(true), loadPicker()]);
       // Native modal dialogs cover the Picker iframe, so hide this dialog temporarily.
@@ -568,6 +605,7 @@
   async function createFile(e) {
     e.preventDefault();
     if (creating) return;
+    if (!signedIn()) { $('drive-create-error').textContent = '먼저 Google 로그인을 해 주세요.'; return; }
     let name = $('drive-file-name').value.trim();
     if (!name || /[\\\/]/.test(name) || name === '.' || name === '..') {
       $('drive-create-error').textContent = '올바른 파일 이름을 입력하세요.'; return;
@@ -633,7 +671,7 @@
 
   async function login() {
     try {
-      await ensure(true);
+      await (signedIn() && validToken() ? Promise.resolve(token) : authorize(true));
       message('');
       loadPicker().catch(() => {});
       if (link && dirty(link)) await saveLink(link);
@@ -655,11 +693,14 @@
       authEpoch++;
       if (link) clearTimeout(link.timer);
       link = null;
+      const oldRecentKey = recentKey();
       token = ''; expires = 0; user = null; needsReconnect = false; authPromise = null;
+      folder = null;
+      for (const id of ['drive-create', 'drive-conflict']) if ($(id).open) $(id).close();
       if (old && window.google?.accounts?.oauth2) {
         try { window.google.accounts.oauth2.revoke(old, () => {}); } catch {}
       }
-      try { localStorage.removeItem(RECENT); } catch {}
+      try { localStorage.removeItem(RECENT); if (oldRecentKey) localStorage.removeItem(oldRecentKey); } catch {}
       if (activePicker) { try { activePicker.setVisible(false); } catch {} activePicker = null; }
       persist(); renderRecent(); message('');
       editor.live('Google에서 로그아웃했습니다.');
@@ -713,6 +754,7 @@
   $('drive-new').onclick = newDialog;
   $('drive-save').onclick = () => {
     if (!link) return;
+    if (!requireLogin()) return;
     if (link.conflict) { showConflict(link); return; }
     if (!validToken()) {
       authorize(true).then(() => saveLink(link)).catch(e => message(e.message, true));
@@ -736,13 +778,13 @@
   $('drive-overwrite').onclick = async () => {
     const b = link;
     $('drive-conflict').close();
-    if (!b) return;
+    if (!b || !requireLogin()) return;
     b.content = editor.text();
     await saveLink(b, { overwrite: true });
   };
   $('drive-reload').onclick = async () => {
     const b = link;
-    if (!b) return;
+    if (!b || !requireLogin()) return;
     const button = $('drive-reload');
     button.disabled = true;
     try {
@@ -815,6 +857,8 @@
     modalOpen() { return !!document.querySelector('dialog.drive-dialog[open]') || !!activePicker; }
   };
 
+  // Remove the older recent list, which was not associated with an account.
+  try { localStorage.removeItem(RECENT); } catch {}
   restore();
   // Preload only when configured, so a later click can open Google's popup without delay.
   if (configured) {
