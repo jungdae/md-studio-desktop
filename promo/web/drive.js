@@ -143,6 +143,27 @@
     }
     $('drive-lock').hidden = !configured || signedIn();
     $('btn-drive').title = configured ? 'Google Drive' : 'Google Drive · 설정 필요';
+
+    const driveBtn = $('btn-drive'), driveLabel = $('btn-drive-label');
+    if (signedIn()) {
+      driveLabel.textContent = '드라이브';
+      driveBtn.title = 'Google Drive'; driveBtn.setAttribute('aria-label', 'Google Drive');
+      driveBtn.classList.remove('drive-locked');
+    } else {
+      driveLabel.textContent = '로그인';
+      driveBtn.title = 'Google 로그인 · 로그인하면 Google Drive와 AI 문서 도우미를 사용할 수 있어요';
+      driveBtn.setAttribute('aria-label', 'Google 로그인');
+      driveBtn.classList.add('drive-locked');
+    }
+    const chip = $('account-chip');
+    chip.hidden = !signedIn();
+    if (signedIn()) {
+      const email = user.emailAddress || user.displayName || 'Google 계정';
+      $('account-chip-email').textContent = email;
+      $('account-chip-avatar').textContent = (user.displayName || email).trim().charAt(0).toUpperCase();
+      chip.title = email;
+    }
+    $('account-logout').disabled = signingOut;
     $('drive-badge').hidden = configured;
     const st = $('drive-state'), saveBtn = $('drive-save');
     st.hidden = !link && !draft; saveBtn.hidden = !link && !draft;
@@ -813,7 +834,17 @@
   });
   document.addEventListener('mds-local-saved', persist);
 
-  $('btn-drive').onclick = () => panel.hidden ? openPanel() : closePanel();
+  $('btn-drive').onclick = async () => {
+    if (!signedIn()) {
+      // Signed out: the toolbar button is the single Google sign-in for Drive and AI.
+      if (!configured) { openPanel(); return; }
+      await login();
+      if (signedIn() || $('drive-panel-message').textContent) openPanel();
+      return;
+    }
+    panel.hidden ? openPanel() : closePanel();
+  };
+  $('account-logout').onclick = () => logout();
   $('drive-close').onclick = () => closePanel(true);
   $('drive-login').onclick = login;
   $('drive-reconnect').onclick = reconnect;

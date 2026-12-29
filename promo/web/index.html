@@ -41,7 +41,8 @@
       <input type="file" id="file" accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" hidden>
     </div>
     <div class="web-group drive-group">
-      <button type="button" id="btn-drive" class="wb" aria-expanded="false" aria-controls="drive-panel" title="Google Drive" aria-label="Google Drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z"/></svg><span>Drive</span><small id="drive-badge" hidden>설정 필요</small></button>
+      <button type="button" id="btn-drive" class="wb" aria-expanded="false" aria-controls="drive-panel" title="Google Drive" aria-label="Google Drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z"/></svg><span id="btn-drive-label">로그인</span><small id="drive-badge" hidden>설정 필요</small></button>
+      <span id="account-chip" class="account-chip" hidden><span id="account-chip-avatar" class="account-chip-avatar" aria-hidden="true"></span><span id="account-chip-email" class="account-chip-email"></span><button type="button" id="account-logout" class="wb account-logout" title="로그아웃" aria-label="로그아웃">로그아웃</button></span>
       <button type="button" id="drive-save" class="wb drive-icon" title="Google Drive에 저장 (Ctrl+S)" aria-label="Google Drive에 저장" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg></button>
       <button type="button" id="drive-state" class="wb drive-state" aria-live="polite" hidden>저장됨</button>
     </div>

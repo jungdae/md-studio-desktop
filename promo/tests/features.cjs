@@ -24,20 +24,28 @@ function matches(source,url){
  if(source.endsWith('/(.*)'))return url.startsWith(source.slice(0,-4));
  return source===url;
 }
+const upstreamAuth=[];
 const testHandler=ai.createHandler({
  env:{XAI_API_KEY:'test-xai-secret',MD_STUDIO_GOOGLE_CLIENT_ID:'test-client'},
  fetch:async(url,options)=>{
   if(url==='https://oauth2.googleapis.com/tokeninfo'){
    const token=new URLSearchParams(options.body).get('access_token');
    if(token==='bad'||token==='local-synthetic-test')return new Response('{}',{status:400});
+   // 'nosub' mimics a real drive.file-only token: tokeninfo has no sub/user_id.
    return Response.json({
+    ...(token==='nosub'?{}:{sub:'user-'+token}),
     aud:token==='other'?'other-client':'test-client',
     azp:token==='other'?'other-client':'test-client',
-    sub:'user-'+token,expires_in:'3600',
+    expires_in:'3600',
     scope:'https://www.googleapis.com/auth/drive.file'
    });
   }
+  if(url==='https://www.googleapis.com/drive/v3/about?fields=user(permissionId)'){
+   const token=String(options.headers.Authorization||'').replace('Bearer ','');
+   return Response.json({user:{permissionId:'perm-'+token}});
+  }
   if(url==='https://api.x.ai/v1/chat/completions'){
+   upstreamAuth.push(options.headers.Authorization);
    const body=JSON.parse(options.body);
    const content=body.messages[0].content.includes('마크다운 표만')
     ?'| 이름 | 값 |\n| --- | --- |\n| 가 | 1 |'
@@ -234,7 +242,7 @@ async function fixture(t,opts={}){
   async offline(on){offline=on;await c.setOffline(on);},
   async login(route='/web/'){
    await p.goto(origin+route);
-   await p.click('#btn-drive');await p.click('#drive-login');
+   await p.click('#btn-drive');if(await p.locator('#drive-login').isVisible())await p.click('#drive-login');
    await p.locator('#drive-account').filter({hasText:'tester@example.com'}).waitFor();
   },
   async openDoc(id='doc1'){
@@ -339,6 +347,21 @@ for(const width of [1280,390]){
   await p.click('#mds-ai-discard');
  });
 }
+
+test('drive.file 토큰에 sub가 없어도 Drive 계정으로 확인하고, 사용자 xAI 키는 로그인·할당량 없이 그 요청에만 쓴다',async()=>{
+ const body={action:'polish',text:'문장을 다듬어 주세요.'};
+ const ok=await api(body,'nosub');
+ assert.equal(ok.status,200);
+ assert(ok.text.includes('다듬어진 내용'));
+ const call=async(key,b=body)=>{
+  const res=await fetch(origin+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-User-XAI-Key':key},body:JSON.stringify(b)});
+  return {status:res.status,text:await res.text()};
+ };
+ for(let i=0;i<3;i++){const r=await call('user-own-key-123');assert.equal(r.status,200);assert(r.text.includes('"userKey":true'));assert(!r.text.includes('user-own-key-123'));}
+ assert.equal(upstreamAuth.at(-1),'Bearer user-own-key-123');
+ assert.equal((await call('bad key')).status,400);
+ assert.equal((await call('user-own-key-123',{action:'polish',text:'가'.repeat(20001)})).status,413);
+});
 
 test('링크 공유는 확인 후 공개하고 보기 전용 페이지에서 열며 공유를 해제한다',async t=>{
  const f=await fixture(t),p=f.p;
@@ -542,7 +565,7 @@ test('PWA는 오프라인에서 마지막 문서를 복원하고 연결 후 Driv
  // Keep only the reopened offline page so the original tab cannot write stale content.
  await p.close({runBeforeUnload:false});
  await f.offline(false);
- await q.click('#btn-drive');await q.click('#drive-login');
+ await q.click('#btn-drive');if(await q.locator('#drive-login').isVisible())await q.click('#drive-login');
  await q.waitForFunction(()=>document.querySelector('#drive-state').textContent==='저장됨');
  assert.equal(f.files.get('doc1').content.toString(),'# 오프라인에서 다시 편집');
 

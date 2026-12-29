@@ -138,3 +138,26 @@ img[data-mds-failed]{min-height:20px}
  .mds-ai,.mds-sidebar,.mds-toast,.mds-extra-tools,.mds-offline{display:none!important}
  body.mds-ai-open .web-main{margin-right:0!important}
 }
+
+.mds-ai .drive-heading h2{margin-right:auto}
+.mds-ai-settings{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--soft);border-radius:10px;margin:10px 0}
+.mds-ai-key{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;padding:9px 10px}
+.mds-ai-settings .drive-muted,.mds-ai-key-state{margin:0;font-size:12.5px;line-height:1.5}
+.mds-ai-key-state{color:var(--muted)}
+#mds-ai-settings.mds-ai-has-key{color:var(--accent)}
+
+.account-chip{display:inline-flex;align-items:center;gap:6px;max-width:260px;padding:2px 3px 2px 4px;border:1px solid var(--line);border-radius:999px;background:var(--soft);font-size:13px}
+.account-chip[hidden]{display:none!important}
+.account-chip-avatar{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:12px;flex:none}
+.account-chip-email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.account-chip .account-logout{padding:3px 9px;border-radius:999px;font-size:12.5px;white-space:nowrap}
+#btn-ai.mds-locked{opacity:.55}
+#btn-ai.mds-locked::after{content:'\1F512';font-size:10px;margin-left:-2px;align-self:flex-start}
+@media (max-width:760px){
+ .account-chip{max-width:48vw}
+ .account-chip-email{display:none}
+}
+@media screen and (max-width:760px){
+ #btn-drive{width:auto!important;padding:0 9px!important;gap:4px}
+ #btn-drive>span{display:inline!important;font-size:13px}
+}

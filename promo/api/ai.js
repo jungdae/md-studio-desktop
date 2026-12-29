@@ -96,21 +96,33 @@ function createHandler(options = {}) {
     };
     let account = null, controller = null, timeout = null;
     const apiKey = env.XAI_API_KEY || '';
-    const safe = s => apiKey ? String(s).split(apiKey).join('[redacted]') : String(s);
+    let redactKey = '';
+    const safe = s => { let out = String(s); for (const k of [apiKey, redactKey]) if (k) out = out.split(k).join('[redacted]'); return out; };
     try {
       if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST');
         throw new HttpError(405, 'POST 요청만 지원합니다.');
       }
-      const auth = String(req.headers.authorization || '');
-      const match = /^Bearer ([A-Za-z0-9._~+\/-]{1,4096}=*)$/.exec(auth);
-      if (!match) throw new HttpError(401, 'AI 문서 도우미를 사용하려면 Google 로그인이 필요합니다.');
       const origin = req.headers.origin;
       if (origin) {
         let host = '';
         try { host = new URL(origin).host; } catch {}
         if (!host || host !== req.headers.host) throw new HttpError(403, '허용되지 않은 요청입니다.');
       }
+
+      // A user's own xAI key: used for this request only, never logged or stored.
+      // With a user key, Google login and the shared daily quota are not required.
+      const userKeyHeader = req.headers['x-user-xai-key'];
+      const userKey = typeof userKeyHeader === 'string' ? userKeyHeader.trim() : '';
+      if (userKeyHeader !== undefined && (!userKey || !/^[\x21-\x7e]{8,512}$/.test(userKey)))
+        throw new HttpError(400, 'AI 설정에 입력한 xAI API 키 형식이 올바르지 않습니다. 키를 다시 확인해 주세요.');
+
+      if (userKey) {
+        account = null;
+      } else {
+      const auth = String(req.headers.authorization || '');
+      const match = /^Bearer ([A-Za-z0-9._~+\/-]{1,4096}=*)$/.exec(auth);
+      if (!match) throw new HttpError(401, 'AI 문서 도우미를 사용하려면 Google 로그인이 필요합니다. AI 설정에서 내 xAI API 키를 넣어도 사용할 수 있습니다.');
 
       // Only a separate local test server can construct a handler with this option.
       // It is always ignored on Vercel.
@@ -135,12 +147,32 @@ function createHandler(options = {}) {
         const client = String(env.MD_STUDIO_GOOGLE_CLIENT_ID || CLIENT_ID).trim();
         const audienceOk = (info.aud === client || info.azp === client) &&
           (!info.aud || info.aud === client) && (!info.azp || info.azp === client);
-        const user = info.sub || info.user_id;
-        if (!audienceOk || !user || !(Number(info.expires_in) > 0) ||
-            !String(info.scope || '').split(/\s+/).includes(SCOPE)) {
+        const scopes = Array.isArray(info.scope) ? info.scope.map(String) : String(info.scope || '').split(/\s+/);
+        const expiresIn = info.expires_in !== undefined ? Number(info.expires_in) :
+          (info.exp !== undefined ? Number(info.exp) - Date.now() / 1000 : NaN);
+        if (!audienceOk || !(expiresIn > 0) || !scopes.includes(SCOPE)) {
           throw new HttpError(401, '이 앱에서 발급된 유효한 Google 로그인이 필요합니다.');
         }
+        // Tokens issued with only the drive.file scope carry no sub/user_id in tokeninfo,
+        // so identify the account through Drive's about endpoint, which drive.file allows.
+        let user = info.sub || info.user_id;
+        if (!user) {
+          let about;
+          try {
+            about = await doFetch('https://www.googleapis.com/drive/v3/about?fields=user(permissionId)', {
+              headers: { Authorization: 'Bearer ' + match[1] },
+              signal: AbortSignal.timeout(8000)
+            });
+          } catch { throw new HttpError(503, 'Google 로그인을 확인하지 못했습니다. 잠시 후 다시 시도하세요.'); }
+          if (!about.ok) {
+            if (about.status >= 500) throw new HttpError(503, 'Google 로그인을 확인하지 못했습니다. 잠시 후 다시 시도하세요.');
+            throw new HttpError(401, 'Google 로그인이 만료되었거나 유효하지 않습니다. 다시 로그인하세요.');
+          }
+          try { user = (await about.json())?.user?.permissionId; } catch { user = null; }
+        }
+        if (!user) throw new HttpError(401, 'Google 계정을 확인하지 못했습니다. 다시 로그인하세요.');
         account = String(user);
+      }
       }
 
       if (!/^application\/json\b/i.test(String(req.headers['content-type'] || '')))
@@ -156,13 +188,15 @@ function createHandler(options = {}) {
       if (text.length + prompt.length > MAX_CHARS) throw new HttpError(413, '한 번에 보낼 수 있는 내용은 요청 문구를 포함해 최대 20,000자입니다. 일부 텍스트를 선택해 주세요.');
       if (action === 'free' && !prompt.trim()) throw new HttpError(400, 'AI에게 요청할 내용을 입력하세요.');
       if (action !== 'free' && !text.trim()) throw new HttpError(400, 'AI로 처리할 문서 내용이 없습니다.');
-      if (!apiKey) throw new HttpError(503, 'AI 기능이 아직 설정되지 않았습니다.');
-      if (active.has(account)) {
+      const requestKey = userKey || apiKey;
+      redactKey = userKey;
+      if (!requestKey) throw new HttpError(503, 'AI 기능이 아직 설정되지 않았습니다. AI 설정에서 내 xAI API 키를 넣어 사용할 수 있습니다.');
+      if (account && active.has(account)) {
         account = null;
         throw new HttpError(429, '진행 중인 AI 요청이 끝난 뒤 다시 시도하세요.');
       }
-      active.add(account);
-      const remaining = await consume(account);
+      if (account) active.add(account);
+      const remaining = account ? await consume(account) : null;
 
       controller = new AbortController();
       timeout = setTimeout(() => controller.abort(), 55000);
@@ -173,7 +207,7 @@ function createHandler(options = {}) {
       const userContent = JSON.stringify({ document: text, ...(prompt.trim() ? { request: prompt } : {}) });
       const upstream = await doFetch('https://api.x.ai/v1/chat/completions', {
         method: 'POST',
-        headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+        headers: { Authorization: 'Bearer ' + requestKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: MODEL, stream: true, max_tokens: 3000,
           messages: [{ role: 'system', content: system }, { role: 'user', content: userContent }]
@@ -183,6 +217,8 @@ function createHandler(options = {}) {
       if (!upstream.ok || !upstream.body) {
         try { await upstream.body?.cancel(); } catch {}
         if (upstream.status === 429) throw new HttpError(429, 'AI 서비스 요청이 많습니다. 잠시 후 다시 시도하세요.');
+        if (userKey && (upstream.status === 400 || upstream.status === 401 || upstream.status === 403))
+          throw new HttpError(401, '내 xAI API 키가 올바르지 않거나 사용할 수 없습니다. AI 설정에서 키를 확인해 주세요.');
         throw new HttpError(502, 'AI 서비스에서 응답을 받지 못했습니다. 잠시 후 다시 시도하세요.');
       }
 
@@ -191,7 +227,8 @@ function createHandler(options = {}) {
       res.setHeader('X-Accel-Buffering', 'no');
       res.flushHeaders?.();
       const write = obj => { if (!res.writableEnded && !res.destroyed) res.write(JSON.stringify(obj) + '\n'); };
-      write({ remaining, limit: DAILY_LIMIT });
+      if (remaining !== null) write({ remaining, limit: DAILY_LIMIT });
+      else write({ userKey: true });
       const reader = upstream.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '', done = false, truncated = false, generated = '';
