@@ -80,7 +80,7 @@ for(const page of ['index.html','guide/index.html','web/index.html','versions/in
   writeFileSync('dist/'+page,html)
 }
 {
-  const files=['/web/','/site.css','/site.js','/assets/pretendard.woff2','/assets/symbol-primary.svg',
+  const files=['/web/','/site.css','/site.js','/assets/pretendard.woff2','/assets/symbol-primary.svg','/assets/logo-primary.svg','/assets/logo-reverse.svg',
     ...readdirSync('dist/web',{recursive:true}).filter(n=>n!=='index.html'&&n!=='sw.js'&&statSync('dist/web/'+n).isFile()).map(n=>'/web/'+n.split('\\').join('/'))];
   const hash=createHash('sha256');
   for(const f of files)hash.update(f).update(readFileSync(f==='/web/'?'dist/web/index.html':'dist'+f));
