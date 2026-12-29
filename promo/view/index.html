@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>공유 문서 · MD Studio</title>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/web/doc.css">
+  <link rel="stylesheet" href="/web/web.css">
+  <link rel="stylesheet" href="/view/view.css">
+  <script src="/web/vendor/markdown-it.umd.min.js" defer></script>
+  <script src="/web/vendor/purify.min.js" defer></script>
+  <script src="/web/render.js" defer></script>
+  <script src="/web/pages.js" defer></script>
+  <script src="/web/config.js" defer></script>
+  <script src="/web/images-shared.js" defer></script>
+  <script src="/view/view.js" defer></script>
+</head>
+<body class="web-app view-app" data-mode="view">
+  <header class="view-bar">
+    <a href="/" aria-label="MD Studio 홈"><img src="/assets/symbol-primary.svg" width="26" height="26" alt=""> <strong>MD Studio</strong></a>
+    <span id="view-name">공유 문서</span>
+    <span class="view-readonly">읽기 전용</span>
+    <button type="button" id="view-print" class="wb drive-icon" title="인쇄 / PDF 저장" aria-label="인쇄 / PDF 저장" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg></button>
+  </header>
+  <main id="main" class="web-main">
+    <p id="view-status" class="view-status" role="status">문서를 불러오는 중…</p>
+    <div class="web-panes"><section class="pane pane-preview mds-scroll" id="pane-preview" aria-label="공유 문서"><article id="paper" class="toastui-editor-contents ProseMirror"></article></section></div>
+  </main>
+  <footer class="view-footer"><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a></footer>
+</body>
+</html>

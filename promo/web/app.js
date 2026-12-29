@@ -40,6 +40,7 @@
 
   function render() {
     paper.innerHTML = sanitize(window.mdsRender(source.value));
+    if (window.mdsPrepareImages) window.mdsPrepareImages(paper);
     for (const a of paper.querySelectorAll('a[href]')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     for (const item of [...paper.children]) {
       if (item.tagName === 'P' && item.textContent.trim().replaceAll('\\', '') === '[[page-break]]') { item.className = 'mds-break'; item.dataset.break = '1'; }
@@ -266,6 +267,7 @@
   function beforePrint() {
     clearTimeout(renderTimer);
     paper.innerHTML = sanitize(window.mdsRender(source.value));
+    if (window.mdsPrepareImages) window.mdsPrepareImages(paper);
     for (const item of [...paper.children]) {
       if (item.tagName === 'P' && item.textContent.trim().replaceAll('\\', '') === '[[page-break]]') { item.className = 'mds-break'; item.replaceChildren(); }
     }
@@ -336,6 +338,39 @@
     saveLocal: save,
     preserve() { pending = true; return save(); },
     confirmSwitch,
-    live
+    live,
+    rerender: render,
+    apply(start, end, value) {
+      const next = source.value.slice(0, start) + value + source.value.slice(end);
+      let ok = false;
+      const previousFocus = document.activeElement;
+      try {
+        source.focus({ preventScroll: true });
+        source.setSelectionRange(start, end);
+        if (value) ok = document.execCommand('insertText', false, value);
+        else if (start !== end) ok = document.execCommand('delete');
+      } catch {}
+      if (!ok && source.value !== next) {
+        source.setRangeText(value, start, end, 'end');
+        source.dispatchEvent(new Event('input', { bubbles: true }));
+      } else if (source.value !== next) {
+        // Keep the editor consistent if the browser normalized the insertion.
+        source.value = next;
+        source.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (previousFocus && previousFocus !== source && previousFocus.isConnected && document.querySelector('dialog[open]'))
+        previousFocus.focus({ preventScroll: true });
+      render();
+      return true;
+    },
+    restoreOffline(text, name) {
+      setText(text, name);
+    },
+    hasSession() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(SESSION));
+        return !!(s && readDraft(s.key));
+      } catch { return false; }
+    }
   };
 })();

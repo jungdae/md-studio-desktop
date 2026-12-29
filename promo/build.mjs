@@ -1,4 +1,5 @@
-import {readFileSync, writeFileSync, mkdirSync, copyFileSync} from 'node:fs'
+import {readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, statSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {assetUrl,versionPage} from './versions.mjs'
 import {fileURLToPath} from 'node:url'
 import {runInNewContext} from 'node:vm'
@@ -16,11 +17,16 @@ for(const dir of ['assets','guide','versions','privacy','terms','download','web'
 const assets=['logo-primary.svg','logo-reverse.svg','symbol-primary.svg','pretendard.woff2','pretendard-license.txt',
   '01-editor.png','03-split.png','04-dark.png','05-templates.png','06-print.png','08-table.png','09-compare.png']
 for(const name of assets)copyFileSync('assets/'+name,'dist/assets/'+name)
-for(const name of ['site.css','site.js'])copyFileSync(name,'dist/'+name)
+for(const name of ['site.css','site.js','downloads.js'])copyFileSync(name,'dist/'+name)
 mkdirSync('dist/samples',{recursive:true})
 copyFileSync('samples/md-studio-sample.md','dist/samples/md-studio-sample.md')
 copyFileSync('samples/md-studio-desktop-vibe-prompt.md','dist/samples/md-studio-desktop-vibe-prompt.md')
 for(const name of ['web.css','doc.css','app.js','render.js','pages.js','drive.js'])copyFileSync('web/'+name,'dist/web/'+name)
+mkdirSync('dist/view',{recursive:true})
+mkdirSync('dist/web/icons',{recursive:true})
+for(const name of ['tools.js','images-shared.js','images.js','ai.js','sharing.js','folders.js','pwa.js','workspace.js','features.css','manifest.webmanifest'])copyFileSync('web/'+name,'dist/web/'+name)
+for(const name of readdirSync('web/icons'))if(name.endsWith('.png'))copyFileSync('web/icons/'+name,'dist/web/icons/'+name)
+for(const name of ['view.js','view.css'])copyFileSync('view/'+name,'dist/view/'+name)
 {
   const context={window:{}};
   runInNewContext(read('web/config.js'),context,{timeout:1000});
@@ -57,7 +63,7 @@ const symbols={
 }
 const header=read('header.html'),footer=read('footer.html')
 const vars={file,version,sha256,size:(size/1048576).toFixed(1),bytes:size.toLocaleString('en-US')}
-for(const page of ['index.html','guide/index.html','web/index.html','versions/index.html','privacy/index.html','terms/index.html']){
+for(const page of ['index.html','guide/index.html','web/index.html','versions/index.html','privacy/index.html','terms/index.html','view/index.html']){
   const template=page==='versions/index.html'?versionPage(read(page),release):read(page)
   const html=template.replace('<!--HEADER-->',header).replace('<!--FOOTER-->',footer)
     .replace('</head>','<link rel="icon" href="/assets/symbol-primary.svg" type="image/svg+xml">\n  <link rel="preload" href="/assets/pretendard.woff2" as="font" type="font/woff2" crossorigin>\n</head>')
@@ -72,6 +78,14 @@ for(const page of ['index.html','guide/index.html','web/index.html','versions/in
     if(!assets.includes(asset))throw Error('Unpublished asset '+asset)
   }
   writeFileSync('dist/'+page,html)
+}
+{
+  const files=['/web/','/site.css','/site.js','/assets/pretendard.woff2','/assets/symbol-primary.svg',
+    ...readdirSync('dist/web',{recursive:true}).filter(n=>n!=='index.html'&&n!=='sw.js'&&statSync('dist/web/'+n).isFile()).map(n=>'/web/'+n.split('\\').join('/'))];
+  const hash=createHash('sha256');
+  for(const f of files)hash.update(f).update(readFileSync(f==='/web/'?'dist/web/index.html':'dist'+f));
+  const sw=read('web/sw.js').replace('__BUILD__',hash.digest('hex').slice(0,16)).replace('__ASSETS__',JSON.stringify(files));
+  writeFileSync('dist/web/sw.js',sw);
 }
 console.log('MD Studio website built; downloads point to '+downloadUrl)
 

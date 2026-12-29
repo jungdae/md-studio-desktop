@@ -213,3 +213,6 @@ dialog#lightbox img{max-height:84vh;width:auto}
 .app-about>p:not(.eyebrow){max-width:760px;line-height:1.8;word-break:keep-all}
 .app-about h2{margin-bottom:16px}
 .app-about .hero-actions{margin-top:20px}
+
+.download-count{margin:8px 0 0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.download-count[hidden]{display:none}
