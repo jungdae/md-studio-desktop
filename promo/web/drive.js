@@ -11,7 +11,7 @@
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const API = 'https://www.googleapis.com/drive/v3/';
   const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
-  const FIELDS = 'id,name,mimeType,modifiedTime,version,md5Checksum,headRevisionId,trashed,size,capabilities(canEdit,canDownload)';
+  const FIELDS = 'id,name,mimeType,modifiedTime,version,md5Checksum,headRevisionId,trashed,size,capabilities(canEdit,canDownload,canRename)';
   const RECENT = 'mdstudio-web:drive:recent';
   const LINK = 'mdstudio-web:drive:link';
   const MAX = 5 * 1024 * 1024;
@@ -25,6 +25,11 @@
   const scripts = new Map();
   let pickerPromise = null, activePicker = null;
   let folder = null;
+  const DRAFT_LINK = 'mdstudio-web:drive:new';
+  const LAUNCH = 'mdstudio-web:drive:launch';
+  let draft = null; // A new blank Drive document, created on its first save.
+  let launch = null;
+  let renameTarget = null, renaming = false;
 
   const panel = $('drive-panel');
   const dirty = b => !!b && !b.readOnly && b.content !== b.saved;
@@ -108,6 +113,8 @@
 
   function persist() {
     try {
+      if (draft) sessionStorage.setItem(DRAFT_LINK, JSON.stringify({ ...draft, draft: editor.draftKey() }));
+      else sessionStorage.removeItem(DRAFT_LINK);
       if (!link) { sessionStorage.removeItem(LINK); return; }
       sessionStorage.setItem(LINK, JSON.stringify({
         id: link.meta.id, meta: link.meta, account: link.account,
@@ -126,10 +133,10 @@
     $('drive-login').hidden = !!user && !needsReconnect;
     $('drive-login').textContent = needsReconnect || (link && !user) ? '구글 다시 연결' : 'Google 로그인';
     $('drive-logout').hidden = !user && !needsReconnect;
-    $('drive-reconnect').hidden = !needsReconnect && !(link && !user && configured);
+    $('drive-reconnect').hidden = !!launch || (!needsReconnect && !(link && !user && configured));
     $('drive-setup').hidden = configured;
     for (const id of ['drive-login', 'drive-logout']) $(id).disabled = !configured || signingOut;
-    for (const id of ['drive-open', 'drive-new', 'drive-folder-pick', 'drive-create-submit']) {
+    for (const id of ['drive-blank', 'drive-open', 'drive-new', 'drive-folder-pick', 'drive-create-submit']) {
       if (creating && id === 'drive-create-submit') $(id).disabled = true;
       else $(id).disabled = !signedIn() || signingOut;
     }
@@ -137,7 +144,12 @@
     $('btn-drive').title = configured ? 'Google Drive' : 'Google Drive · 설정 필요';
     $('drive-badge').hidden = configured;
     const st = $('drive-state'), saveBtn = $('drive-save');
-    st.hidden = !link; saveBtn.hidden = !link;
+    st.hidden = !link && !draft; saveBtn.hidden = !link && !draft;
+    if (!link && draft) {
+      st.textContent = 'Drive 저장 전'; st.dataset.state = '저장 전';
+      st.title = '새 문서 · 처음 저장할 때 파일 이름을 입력합니다';
+      saveBtn.disabled = !signedIn() || signingOut || creating;
+    }
     renderRecentIfChanged();
     renderLinkState();
   }
@@ -156,6 +168,7 @@
     }
     $('drive-current').hidden = !link || !signedIn();
     if (link) {
+      $('drive-rename').disabled = !signedIn() || signingOut || renaming || link.meta.capabilities?.canRename === false || (link.readOnly && link.meta.capabilities?.canRename !== true);
       $('drive-current-name').textContent = link.meta.name;
       $('drive-direct').href = 'https://drive.google.com/file/d/' + encodeURIComponent(link.meta.id) + '/view';
     }
@@ -210,7 +223,7 @@
       const data = await res.json();
       if (epoch !== authEpoch) throw Error('로그인이 취소되었습니다.');
       const next = data.user || {};
-      const expected = user || link?.account;
+      const expected = user || link?.account || draft?.account;
       const same = !expected || (expected.permissionId && next.permissionId
         ? expected.permissionId === next.permissionId
         : expected.emailAddress === next.emailAddress);
@@ -301,7 +314,12 @@
   }
   function supported(m) {
     if (m.mimeType === FOLDER || /^application\/vnd\.google-apps\./.test(m.mimeType || '')) return false;
-    return /\.(md|markdown|mdown|txt)$/i.test(m.name || '') || ['text/markdown', 'text/x-markdown', 'text/plain'].includes(m.mimeType);
+    const name = String(m.name || '');
+    if (/\.(md|markdown|mdown|txt)$/i.test(name)) return true;
+    // Generic binary files must have a Markdown or text extension.
+    // Some Markdown files have no extension; allow those only with an explicit text type.
+    if (!/\.[^./]+$/.test(name)) return ['text/markdown', 'text/x-markdown', 'text/plain', 'text/x-web-markdown'].includes(m.mimeType);
+    return ['text/markdown', 'text/x-markdown', 'text/x-web-markdown'].includes(m.mimeType);
   }
   async function download(id, resourceKey) {
     for (let i = 0; i < 2; i++) {
@@ -368,6 +386,10 @@
 
   async function saveLink(b = link, options = {}) {
     if (!b) return true;
+    if (b.renamePromise) {
+      await b.renamePromise;
+      return saveLink(b, options);
+    }
     clearTimeout(b.timer); b.timer = null;
     if (b.readOnly) return true;
     if (b.inflight) {
@@ -528,7 +550,7 @@
             .setSelectFolderEnabled(true).setIncludeFolders(true).setMimeTypes(FOLDER);
           builder.addView(folders).setTitle('저장할 폴더 선택');
         } else {
-          const mimes = 'text/markdown,text/plain,text/x-markdown';
+          const mimes = 'text/markdown,text/plain,text/x-markdown,text/x-web-markdown,application/x-markdown,application/octet-stream';
           const mine = new p.DocsView(p.ViewId.DOCS).setIncludeFolders(true).setMimeTypes(mimes).setEnableDrives(false);
           const shared = new p.DocsView(p.ViewId.DOCS).setIncludeFolders(true).setOwnedByMe(false).setMimeTypes(mimes);
           const starred = new p.DocsView(p.ViewId.DOCS).setIncludeFolders(true).setStarred(true).setMimeTypes(mimes);
@@ -563,7 +585,13 @@
       await Promise.all([auth, picker]);
       closePanel();
       const doc = await showPicker('file');
-      if (doc) await openId(doc.id, doc.resourceKey || null);
+      if (!doc) return;
+      if (!supported({ name: doc.name, mimeType: doc.mimeType })) {
+        message('선택한 파일은 마크다운 파일이 아닙니다. .md, .markdown 또는 .txt 파일을 선택하세요.', true);
+        openPanel();
+        return;
+      }
+      await openId(doc.id, doc.resourceKey || null);
     } catch (e) { message(e.message, true); openPanel(); }
   }
 
@@ -578,7 +606,8 @@
       closePanel();
       const name = editor.name() || '문서.md';
       $('drive-file-name').value = /\.(md|markdown|mdown|txt)$/i.test(name) ? name : name + '.md';
-      folder = null; updateFolder();
+      folder = draft?.folder ? { ...draft.folder } : null; updateFolder();
+      $('drive-create-title').textContent = draft ? '새 문서를 Drive에 저장' : '드라이브에 새로 저장';
       $('drive-create-error').textContent = '';
       $('drive-create').showModal();
       $('drive-file-name').focus(); $('drive-file-name').select();
@@ -620,6 +649,7 @@
     const format = { bom: false, crlf: false };
     try {
       await ensure(true);
+      checkDraftAccount();
       if (new TextEncoder().encode(content).length > MAX) throw Error('5MB 이하의 파일만 저장할 수 있습니다.');
       const meta = { name, mimeType: mime };
       if (folder) meta.parents = [folder.id];
@@ -643,6 +673,7 @@
         if (previous.inflight) await previous.inflight;
         clearTimeout(previous.timer);
       }
+      draft = null;
       link = {
         meta: saved, account: user ? { ...user } : null,
         content: editor.text(), saved: content, bom: false, crlf: false,
@@ -666,6 +697,7 @@
       await authorize(true);
       message('');
       if (link && dirty(link)) await saveLink(link);
+      if (launch) await runLaunch();
     } catch (e) { message(e.message, true); }
   }
 
@@ -675,6 +707,7 @@
       message('');
       loadPicker().catch(() => {});
       if (link && dirty(link)) await saveLink(link);
+      if (launch) await runLaunch();
     } catch (e) { message(e.message, true); }
     renderUI();
   }
@@ -683,20 +716,23 @@
     if (signingOut) return;
     signingOut = true; renderUI();
     try {
+      if (link?.renamePromise) await link.renamePromise;
       if (link && dirty(link) && !link.conflict && validToken()) await saveLink(link);
       for (const b of detachedPending) if (b.inflight) await b.inflight;
       if (link && (dirty(link) || link.readOnly && editor.edited())) {
         if (!confirm('Drive에 저장되지 않은 내용이 있습니다. 브라우저 초안에 보관하고 로그아웃할까요?')) return;
       }
+      if (draftDirty() && !confirm('Drive에 저장되지 않은 새 문서가 있습니다. 브라우저 초안에 보관하고 로그아웃할까요?')) return;
       if (!editor.saveLocal()) { message('브라우저 초안 저장에 실패했습니다. MD 저장으로 내려받은 뒤 로그아웃하세요.', true); return; }
       const old = token;
       authEpoch++;
       if (link) clearTimeout(link.timer);
       link = null;
+      draft = null;
       const oldRecentKey = recentKey();
       token = ''; expires = 0; user = null; needsReconnect = false; authPromise = null;
       folder = null;
-      for (const id of ['drive-create', 'drive-conflict']) if ($(id).open) $(id).close();
+      for (const id of ['drive-create', 'drive-conflict', 'drive-rename-dialog']) if ($(id).open) $(id).close();
       if (old && window.google?.accounts?.oauth2) {
         try { window.google.accounts.oauth2.revoke(old, () => {}); } catch {}
       }
@@ -710,24 +746,40 @@
   function openPanel() {
     if (document.querySelector('dialog[open]')) return;
     panel.hidden = false;
-    if (innerWidth > 760) {
-      const bar = document.querySelector('.web-bar').getBoundingClientRect();
-      const btn = $('btn-drive').getBoundingClientRect();
-      panel.style.top = Math.round(bar.bottom + 6) + 'px';
-      panel.style.left = Math.round(Math.max(8, Math.min(btn.left, innerWidth - 392))) + 'px';
-    } else {
-      panel.style.top = ''; panel.style.left = '';
-    }
+    positionPanel();
     $('btn-drive').setAttribute('aria-expanded', 'true');
     renderRecent(); renderUI();
   }
+  function positionPanel() {
+    const bar = document.querySelector('.web-bar').getBoundingClientRect();
+    if (innerWidth > 760) {
+      const btn = $('btn-drive').getBoundingClientRect();
+      panel.style.top = Math.round(bar.bottom + 6) + 'px';
+      panel.style.left = Math.round(Math.max(8, Math.min(btn.left, innerWidth - 392))) + 'px';
+      panel.style.maxHeight = '';
+    } else {
+      const vv = window.visualViewport;
+      const top = Math.max(8, Math.round(bar.bottom + 4));
+      const bottom = vv ? vv.height + vv.offsetTop : innerHeight;
+      panel.style.top = top + 'px';
+      panel.style.left = '';
+      panel.style.maxHeight = Math.max(120, Math.floor(bottom - top - 8)) + 'px';
+    }
+  }
+  window.addEventListener('resize', () => { if (!panel.hidden) positionPanel(); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (!panel.hidden) positionPanel(); });
+
   function closePanel(focus = false) {
     panel.hidden = true;
     $('btn-drive').setAttribute('aria-expanded', 'false');
     if (focus) $('btn-drive').focus();
   }
 
-  document.addEventListener('mds-before-switch', () => { if (!internal || link) detach(); });
+  document.addEventListener('mds-before-switch', () => {
+    draft = null;
+    if (!internal || link) detach();
+    else { persist(); renderUI(); }
+  });
   document.addEventListener('mds-edit', () => {
     if (!link) return;
     link.content = editor.text();
@@ -753,6 +805,7 @@
   $('drive-open').onclick = openPicker;
   $('drive-new').onclick = newDialog;
   $('drive-save').onclick = () => {
+    if (draft && !link) { newDialog(); return; }
     if (!link) return;
     if (!requireLogin()) return;
     if (link.conflict) { showConflict(link); return; }
@@ -761,6 +814,7 @@
     } else saveLink(link);
   };
   $('drive-state').onclick = () => {
+    if (draft && !link) { openPanel(); return; }
     if (!link) return;
     if (link.conflict) showConflict(link);
     else if (link.state === '오류') $('drive-save').click();
@@ -771,6 +825,7 @@
   $('drive-folder-root').onclick = () => { folder = null; updateFolder(); };
   for (const b of document.querySelectorAll('[data-drive-close]')) b.onclick = () => {
     if (creating && b.closest('dialog') === $('drive-create')) return;
+    if (renaming && b.closest('dialog') === $('drive-rename-dialog')) return;
     b.closest('dialog').close();
   };
   $('drive-create').addEventListener('cancel', e => { if (creating) e.preventDefault(); });
@@ -815,7 +870,8 @@
   });
   window.addEventListener('beforeunload', e => {
     persist();
-    if (dirty(link) || link?.inflight || [...detachedPending].some(b => dirty(b) || b.inflight)) {
+    if (dirty(link) || link?.inflight || creating || renaming || draftDirty() ||
+        [...detachedPending].some(b => dirty(b) || b.inflight)) {
       e.preventDefault(); e.returnValue = true;
     }
   });
@@ -825,6 +881,318 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && link && dirty(link) && !link.conflict && validToken()) saveLink(link);
   });
+
+
+  function draftDirty() { return !!draft && !link && editor.text().length > 0; }
+
+  function checkDraftAccount() {
+    const a = draft?.account;
+    if (a && user) {
+      const same = a.permissionId && user.permissionId
+        ? a.permissionId === user.permissionId : a.emailAddress === user.emailAddress;
+      if (!same) throw Error('새 문서를 만든 Google 계정과 현재 계정이 다릅니다. 기존 계정으로 로그인하세요.');
+    }
+  }
+
+  function startBlank(targetFolder = null) {
+    internal = true;
+    try { editor.replace('', ''); }
+    finally { internal = false; }
+    const stored = editor.preserve();
+    draft = { account: user ? { ...user } : null, folder: targetFolder };
+    persist(); message('');
+    closePanel(); renderUI();
+    if (!stored) message('브라우저 초안 저장에 실패했습니다. 작성한 내용은 Drive나 MD 저장으로 저장하세요.', true);
+    editor.live('새 문서를 만들었습니다. 처음 저장할 때 파일 이름을 입력합니다.');
+    if (matchMedia('(max-width:760px)').matches) requestAnimationFrame(() => $('source').blur());
+  }
+
+  function confirmDraftSwitch(action) {
+    if (draftDirty()) return confirm('Drive에 저장되지 않은 새 문서가 있습니다. 브라우저 초안에 보관하고 계속할까요?\n\n' + action);
+    return editor.confirmSwitch(action);
+  }
+
+  $('drive-blank').onclick = () => {
+    if (!configured || busy || creating || signingOut || !requireLogin()) return;
+    if (!confirmDraftSwitch('새 문서를 만들까요?')) return;
+    if (!editor.saveLocal()) {
+      message('현재 문서를 브라우저에 저장하지 못했습니다. MD 저장으로 내려받은 뒤 다시 시도하세요.', true);
+      openPanel(); return;
+    }
+    startBlank();
+  };
+
+  $('drive-rename').onclick = () => {
+    if (!link || renaming || signingOut || !requireLogin()) return;
+    renameTarget = link;
+    const name = link.meta.name;
+    const input = $('drive-rename-name');
+    input.value = name;
+    $('drive-rename-error').textContent = '';
+    closePanel();
+    $('drive-rename-dialog').showModal();
+    input.focus();
+    const ext = name.match(/\.(md|markdown|mdown|txt)$/i);
+    input.setSelectionRange(0, ext ? name.length - ext[0].length : name.length);
+  };
+
+  $('drive-rename-dialog').addEventListener('cancel', e => { if (renaming) e.preventDefault(); });
+  $('drive-rename-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (renaming) return;
+    const b = renameTarget, error = $('drive-rename-error');
+    if (!signedIn() || signingOut) { error.textContent = '먼저 Google 로그인을 해 주세요.'; return; }
+    if (!b || b !== link) { error.textContent = '현재 문서가 변경되었습니다. 창을 닫고 다시 시도하세요.'; return; }
+    let name = $('drive-rename-name').value.trim();
+    if (!name || /[\\\/]/.test(name) || [...name].some(c => c.charCodeAt(0) < 32) || name === '.' || name === '..') {
+      error.textContent = '올바른 파일 이름을 입력하세요.'; return;
+    }
+    if (!/\.(md|markdown|mdown|txt)$/i.test(name)) {
+      const ext = b.meta.name.match(/\.(md|markdown|mdown|txt)$/i);
+      name += ext ? ext[0] : '.md';
+    }
+    if (name === b.meta.name) { $('drive-rename-dialog').close(); return; }
+
+    renaming = true;
+    $('drive-rename-submit').disabled = true;
+    error.textContent = '';
+    const pendingSave = b.inflight;
+    clearTimeout(b.timer); b.timer = null;
+    let finish;
+    b.renamePromise = new Promise(resolve => { finish = resolve; });
+    renderUI();
+    try {
+      if (pendingSave) await pendingSave;
+      await ensure(true);
+      if (b.account?.permissionId && user?.permissionId && b.account.permissionId !== user.permissionId)
+        throw Error('이 문서를 연 Google 계정과 현재 계정이 다릅니다.');
+      const remote = await metadata(b.meta.id, b.resourceKey);
+      if (remote.trashed) throw Error('휴지통에 있는 파일은 이름을 바꿀 수 없습니다.');
+      if (remote.capabilities?.canRename === false) throw Error('이 파일의 이름을 바꿀 권한이 없습니다.');
+      const remoteChanged = changed(b.meta, remote);
+      let saved;
+      try {
+        const r = await request(API + 'files/' + encodeURIComponent(b.meta.id) + '?supportsAllDrives=true&fields=' + encodeURIComponent(FIELDS), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json; charset=UTF-8', ...resourceHeaders(b.meta.id, b.resourceKey) },
+          body: JSON.stringify({ name }),
+          onUnauthorized: true
+        });
+        saved = await r.json();
+      } catch (err) {
+        if (err.retry) throw Error('Google 인증이 갱신되었습니다. 이름 바꾸기를 다시 눌러 주세요.');
+        throw err;
+      }
+      const contentUnchanged =
+        (remote.md5Checksum && remote.md5Checksum === saved.md5Checksum && remote.headRevisionId === saved.headRevisionId) ||
+        (remote.headRevisionId && remote.headRevisionId === saved.headRevisionId);
+      if (!remoteChanged && !b.conflict && contentUnchanged) b.meta = saved;
+      else b.meta = { ...b.meta, name: saved.name };
+      if (signedIn()) writeRecent(recent().map(x => x.id === saved.id ? { id: x.id, name: saved.name } : x));
+      if (b === link) editor.rename(saved.name);
+      $('drive-rename-dialog').close();
+      editor.live('Drive 파일 이름을 변경했습니다: ' + saved.name);
+    } catch (err) {
+      error.textContent = err.message || '파일 이름을 바꾸지 못했습니다.';
+      if (!$('drive-rename-dialog').open && signedIn()) $('drive-rename-dialog').showModal();
+    } finally {
+      b.renamePromise = null;
+      finish();
+      renaming = false;
+      $('drive-rename-submit').disabled = false;
+      if (dirty(b) && !b.conflict) {
+        if (b === link) schedule(b);
+        else if (signedIn()) saveLink(b);
+      }
+      persist(); renderUI();
+    }
+  });
+
+  // Google Drive UI integration: Open with and New.
+  let launchRunning = false;
+  const validId = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,256}$/.test(v);
+
+  function parseLaunch(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('invalid');
+    if (value.action === 'open') {
+      if (!Array.isArray(value.ids) && (Array.isArray(value.exportIds) || value.exportIds)) {
+        throw Error('Google 문서 형식은 열 수 없습니다. 마크다운 파일로 변환한 뒤 열어 주세요.');
+      }
+      if (!Array.isArray(value.ids) || !value.ids.length || !value.ids.every(validId)) throw Error('invalid');
+      const ids = value.ids.slice(0, 20);
+      const resourceKeys = Object.create(null);
+      if (value.resourceKeys && typeof value.resourceKeys === 'object') {
+        for (const id of ids) {
+          if (Object.prototype.hasOwnProperty.call(value.resourceKeys, id) && validId(value.resourceKeys[id]))
+            resourceKeys[id] = value.resourceKeys[id];
+        }
+      }
+      return { action: 'open', ids, resourceKeys };
+    }
+    if (value.action === 'create') {
+      const folderId = value.folderId || '';
+      if (folderId && !validId(folderId)) throw Error('invalid');
+      return { action: 'create', folderId, folderResourceKey: validId(value.folderResourceKey) ? value.folderResourceKey : '' };
+    }
+    throw Error('지원하지 않는 Google Drive 요청입니다.');
+  }
+
+  function renderLaunch() {
+    $('drive-launch').hidden = !launch;
+    if (launch) {
+      const action = launch.action === 'open' ? 'Google Drive에서 선택한 파일을 엽니다.' : '새 문서를 만들어 Google Drive의 선택한 폴더에 저장합니다.';
+      $('drive-launch-text').textContent = !configured ? 'Google Drive 설정이 필요합니다.' :
+        action + (signedIn() ? '' : ' 계속하려면 Google 로그인을 해 주세요.');
+      $('drive-launch-go').textContent = signedIn() ? (launch.action === 'open' ? '파일 열기' : '새 문서 만들기') : '로그인하고 계속';
+      $('drive-launch-go').disabled = !configured || launchRunning || signingOut;
+      $('drive-launch-cancel').disabled = launchRunning;
+    }
+    renderUI();
+  }
+
+  function rememberLaunch() {
+    try {
+      if (launch) sessionStorage.setItem(LAUNCH, JSON.stringify(launch));
+      else sessionStorage.removeItem(LAUNCH);
+    } catch {}
+  }
+
+  async function runLaunch() {
+    if (!launch || launchRunning) return;
+    if (!requireLogin()) { renderLaunch(); return; }
+    const current = launch;
+    launchRunning = true; renderLaunch();
+    try {
+      if (current.action === 'open') {
+        const id = current.ids[0];
+        const key = Object.prototype.hasOwnProperty.call(current.resourceKeys || {}, id) ? current.resourceKeys[id] : null;
+        const before = editor.snapshot().generation;
+        await openId(id, key);
+        if (link && link.meta.id === id && editor.snapshot().generation !== before) {
+          launch = null;
+          if (current.ids.length > 1) message('선택한 파일 중 첫 번째 파일을 열었습니다. 다른 파일은 Google Drive에서 하나씩 열어 주세요.');
+        }
+      } else {
+        if (!confirmDraftSwitch('새 문서를 만들까요?')) return;
+        let target = null;
+        if (current.folderId) {
+          target = { id: current.folderId, name: 'Google Drive에서 선택한 폴더', resourceKey: current.folderResourceKey || '' };
+          try {
+            const r = await request(API + 'files/' + encodeURIComponent(current.folderId) + '?supportsAllDrives=true&fields=id,name,mimeType,trashed', {
+              headers: resourceHeaders(current.folderId, current.folderResourceKey)
+            });
+            const m = await r.json();
+            if (m.mimeType && m.mimeType !== FOLDER) throw Error('저장할 위치가 Google Drive 폴더가 아닙니다.');
+            if (m.trashed) throw Error('저장할 폴더가 휴지통에 있습니다.');
+            if (m.name) target.name = m.name;
+          } catch (e) {
+            // Drive can allow creating a file in this folder without exposing the folder metadata.
+            if (![403, 404].includes(e.status)) throw e;
+          }
+        }
+        if (!editor.saveLocal()) throw Error('현재 문서를 브라우저에 저장하지 못했습니다.');
+        startBlank(target);
+        launch = null;
+      }
+    } catch (e) {
+      message(e.message || 'Google Drive 요청을 처리하지 못했습니다.', true);
+    } finally {
+      launchRunning = false;
+      rememberLaunch();
+      renderLaunch();
+    }
+  }
+
+  $('drive-launch-go').onclick = async () => {
+    if (!launch || launchRunning || signingOut) return;
+    try {
+      if (!signedIn() || !validToken()) await authorize(true);
+      // The previous document belongs to the same account; preserve any unsaved changes.
+      closePanel();
+      if (link && dirty(link)) await saveLink(link);
+      await runLaunch();
+    } catch (e) { message(e.message, true); }
+    renderLaunch();
+  };
+  $('drive-launch-cancel').onclick = () => {
+    if (launchRunning) return;
+    launch = null; rememberLaunch(); renderLaunch();
+  };
+
+  function initLaunch() {
+    const url = new URL(location.href);
+    try {
+      if (url.searchParams.has('state')) {
+        const raw = url.searchParams.get('state');
+        url.searchParams.delete('state');
+        history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+        if (raw.length > 8192) throw Error('invalid');
+        let value;
+        try { value = JSON.parse(raw); }
+        catch {
+          try { value = JSON.parse(decodeURIComponent(raw)); }
+          catch { throw Error('invalid'); }
+        }
+        launch = parseLaunch(value);
+      } else if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+        const pending = sessionStorage.getItem(LAUNCH);
+        if (pending) launch = parseLaunch(JSON.parse(pending));
+      }
+    } catch (e) {
+      launch = null;
+      message(/Google/.test(e.message || '') ? e.message :
+        'Google Drive에서 전달된 파일 정보를 읽을 수 없습니다. Google Drive에서 다시 열어 주세요.', true);
+    }
+    rememberLaunch();
+    renderLaunch();
+    if (launch && signedIn()) runLaunch();
+  }
+
+  function restoreNewDraft() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(DRAFT_LINK));
+      const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      if (!link && configured && reload && saved?.draft && saved.draft === editor.draftKey()) {
+        draft = { account: saved.account || null, folder: saved.folder || null };
+        if (draftDirty()) {
+          needsReconnect = true;
+          message('Google Drive에 저장되지 않은 새 문서가 있습니다. 다시 연결한 뒤 저장하세요.');
+        }
+      } else sessionStorage.removeItem(DRAFT_LINK);
+    } catch {}
+  }
+
+  // Fit the editor above the on-screen keyboard.
+  function setupViewport() {
+    const vv = window.visualViewport;
+    let baseline = innerHeight, width = innerWidth;
+    const update = () => {
+      const body = document.body;
+      if (innerWidth !== width) { width = innerWidth; baseline = innerHeight; }
+      if (!matchMedia('(max-width:760px)').matches) {
+        body.classList.remove('web-keyboard');
+        body.style.removeProperty('height');
+        return;
+      }
+      const height = vv ? vv.height : innerHeight;
+      const focused = document.activeElement === $('source');
+      if (!focused) baseline = Math.max(innerHeight, height);
+      else baseline = Math.max(baseline, innerHeight);
+      const zoomed = vv && Math.abs(vv.scale - 1) > .05;
+      const keyboard = focused && !zoomed && baseline - height > 120;
+      body.classList.toggle('web-keyboard', !!keyboard);
+      if (keyboard) {
+        body.style.height = Math.round(height) + 'px';
+        if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+      } else body.style.removeProperty('height');
+    };
+    if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
+    window.addEventListener('resize', update);
+    $('source').addEventListener('focus', update);
+    $('source').addEventListener('blur', () => setTimeout(update, 0));
+    window.addEventListener('beforeprint', () => document.body.style.removeProperty('height'));
+    window.addEventListener('afterprint', update);
+  }
 
   function restore() {
     let saved;
@@ -850,7 +1218,7 @@
     saveShortcut() {
       const dialog = document.querySelector('dialog.drive-dialog[open]');
       if (dialog) return true;
-      if (!link) return false;
+      if (!link && !draft) return false;
       $('drive-save').click();
       return true;
     },
@@ -860,6 +1228,9 @@
   // Remove the older recent list, which was not associated with an account.
   try { localStorage.removeItem(RECENT); } catch {}
   restore();
+  restoreNewDraft();
+  setupViewport();
+  initLaunch();
   // Preload only when configured, so a later click can open Google's popup without delay.
   if (configured) {
     loadGis().catch(() => {});

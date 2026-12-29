@@ -25,3 +25,11 @@
 - 저장 전에 Drive의 파일이 다른 곳에서 변경되었으면 덮어쓰기 또는 다시 불러오기를 선택합니다.
 - 로그아웃하면 현재 문서는 브라우저 초안에 남고, 최근 Drive 파일 목록은 삭제됩니다.
 - 지원 파일: UTF-8 마크다운 및 텍스트 파일, 최대 5MB.
+
+## 새 문서와 Google Drive UI 연동
+
+- Drive 메뉴의 새 문서는 빈 문서를 엽니다. 처음 저장할 때 이름을 입력하면 Google Drive에 저장됩니다.
+- Drive 메뉴의 현재 파일 옆 연필 버튼으로 파일 이름을 바꿀 수 있습니다.
+- Drive UI integration의 Open URL과 New URL: https://md-studio-desktop.vercel.app/web/
+- 기본 MIME 형식: text/markdown,text/x-markdown / 기본 확장자: md,markdown
+- 보조 MIME 형식: text/plain / 보조 확장자: txt

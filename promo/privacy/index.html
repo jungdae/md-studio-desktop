@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>개인정보처리방침 · MD Studio</title>
+  <meta name="description" content="MD Studio가 Google Drive 파일과 브라우저에 저장된 정보를 처리하는 방법을 안내합니다.">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+<!--HEADER-->
+<main id="main" class="wrap guide-content legal-content">
+  <p class="eyebrow">MD Studio</p>
+  <h1>개인정보처리방침</h1>
+  <p class="legal-date">시행일: 2026년 12월 29일</p>
+
+  <p>MD Studio는 마크다운 문서를 Windows와 웹 브라우저에서 작성하고, A4 문서로 확인하고, 인쇄하는 편집기입니다. 이 문서는 MD Studio 웹 편집기에 적용됩니다.</p>
+
+  <h2>Google 계정과 Google Drive</h2>
+  <ul>
+    <li>Google 로그인은 선택 사항입니다. 로그인하지 않아도 내 기기의 마크다운 파일을 열고 편집할 수 있습니다.</li>
+    <li>MD Studio는 Google의 <code>https://www.googleapis.com/auth/drive.file</code> 권한만 요청합니다. 이 권한으로는 사용자가 MD Studio에서 직접 선택하거나 만든 Drive 파일만 열고 저장할 수 있습니다.</li>
+    <li>로그인한 계정을 표시하고 계정별 목록을 구분하기 위해 Google Drive에서 계정 이름, 이메일 주소, 계정 식별자를 확인합니다.</li>
+    <li>파일은 사용자의 브라우저에서만 읽고 씁니다. Google Drive 파일을 열거나 저장하면 브라우저가 사용자의 Google Drive와 직접 통신합니다.</li>
+    <li>MD Studio는 별도의 서버에 문서나 Google 계정 정보를 저장하지 않습니다.</li>
+    <li>로그인 액세스 토큰은 현재 페이지의 메모리에만 보관하며, 새로고침하거나 로그아웃하면 사라집니다.</li>
+    <li>Google 사용자 데이터를 광고에 사용하거나 판매하거나 다른 사람에게 제공하지 않습니다.</li>
+  </ul>
+
+  <h2>브라우저에 저장되는 정보</h2>
+  <ul>
+    <li>작성 중인 문서가 사라지지 않도록 문서 내용과 파일 이름을 초안으로 이 브라우저의 localStorage에 저장합니다. Google Drive에서 연 문서의 초안도 포함됩니다.</li>
+    <li>최근 파일 목록은 Google 계정별로 localStorage에 저장하며, 각 항목에는 파일 ID와 파일 이름만 들어갑니다.</li>
+    <li>새로고침 후 같은 탭에서 문서를 이어 쓰기 위해 sessionStorage에 현재 문서와 Drive 파일의 연결 정보(파일 정보, 계정 정보, 저장 여부)를 임시로 저장합니다.</li>
+    <li>초안은 웹 편집기의 ‘초안’ 메뉴에서 삭제할 수 있습니다. 최근 파일은 목록에서 개별적으로 지울 수 있고, 로그아웃하면 해당 계정의 최근 파일 목록이 삭제됩니다. 로컬 초안은 로그아웃 후에도 남으며 브라우저의 사이트 데이터를 삭제하면 모두 지워집니다.</li>
+  </ul>
+
+  <h2>추적</h2>
+  <p>MD Studio는 광고나 방문자 분석·추적 도구를 사용하지 않습니다. 웹사이트 호스팅을 제공하는 Vercel과 로그인 및 Drive 서비스를 제공하는 Google에는 연결 과정에서 IP 주소 등 일반적인 접속 정보가 전달될 수 있으며, 이 정보는 각 서비스의 정책에 따라 처리됩니다.</p>
+
+  <h2>Google 접근 권한 해제</h2>
+  <p>웹 편집기의 Drive 메뉴에서 로그아웃할 수 있습니다. 부여한 권한을 완전히 해제하려면 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google 계정 연결 관리(https://myaccount.google.com/permissions)</a>에서 MD Studio를 선택해 삭제하세요. 권한을 해제해도 Google Drive에 저장된 파일은 삭제되지 않습니다.</p>
+
+  <h2>방침 변경</h2>
+  <p>개인정보 처리 방식이 바뀌면 이 페이지에 변경 내용과 시행일을 게시합니다.</p>
+
+  <h2>문의</h2>
+  <p>개인정보 관련 문의: <a href="mailto:happy2026jd@gmail.com">happy2026jd@gmail.com</a></p>
+  <p><a href="/web/">MD Studio 웹 편집기로 돌아가기</a></p>
+</main>
+<!--FOOTER-->
+</body>
+</html>

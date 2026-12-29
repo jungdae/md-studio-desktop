@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>웹에서 바로 쓰기 · MD Studio</title>
   <meta name="description" content="설치 없이 브라우저에서 바로 쓰는 MD Studio 웹 버전. 마크다운 파일을 열어 A4 문서로 보고, 간단히 고치고, 인쇄하거나 PDF로 저장하세요. 파일은 브라우저에 보관되며, Google Drive에 직접 저장할 때만 Drive로 전송됩니다.">
   <link rel="stylesheet" href="/site.css">
@@ -25,7 +25,7 @@
       <button type="button" id="btn-new" class="wb" title="새 문서 (Ctrl+N)" aria-label="새 문서"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg><span>새 문서</span></button>
       <button type="button" id="btn-open" class="wb" title="MD 파일 열기 (Ctrl+O)" aria-label="MD 파일 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>열기</span></button>
       <button type="button" id="btn-sample" class="wb" title="샘플 MD 열기" aria-label="샘플 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2.7-10-1v14c4-1.7 7-1 10 1 3-2 6-2.7 10-1V5c-4-1.7-7-1-10 1zm0 0v14"/></svg><span>샘플 열기</span></button>
-      <button type="button" id="btn-drafts" class="wb" aria-haspopup="dialog" aria-controls="drafts" title="저장된 초안 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2"/></svg><span>초안</span></button>
+      <button type="button" id="btn-drafts" class="wb" aria-label="저장된 초안" aria-haspopup="dialog" aria-controls="drafts" title="저장된 초안 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2"/></svg><span>초안</span></button>
       <input type="file" id="file" accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" hidden>
     </div>
     <div class="web-group drive-group">
@@ -44,6 +44,7 @@
     </div>
   </div>
   <div id="drive-notice" class="drive-notice" role="status" hidden><span id="drive-message"></span><button type="button" id="drive-reconnect" class="wb drive-action" hidden>구글 다시 연결</button></div>
+  <div id="drive-launch" class="drive-notice" role="status" hidden><span id="drive-launch-text"></span><button type="button" id="drive-launch-go" class="wb primary">로그인하고 계속</button><button type="button" id="drive-launch-cancel" class="wb drive-icon" title="취소" aria-label="Google Drive 요청 취소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="web-tabs" role="tablist" aria-label="모바일 화면 전환">
     <button type="button" role="tab" id="tab-source" aria-controls="pane-source" aria-selected="true">원문</button>
     <button type="button" role="tab" id="tab-preview" aria-controls="pane-preview" aria-selected="false">미리 보기</button>
@@ -70,14 +71,15 @@
   <button type="button" id="drive-login" class="wb drive-action">Google 로그인</button>
   <p id="drive-lock" class="drive-muted">Google 로그인 후 내 계정의 Google Drive 파일을 열고 저장할 수 있습니다.</p>
   <div class="drive-actions">
+    <button type="button" id="drive-blank" disabled class="wb drive-action drive-blank">새 문서</button>
     <button type="button" id="drive-open" disabled class="wb primary">구글 드라이브에서 열기</button>
     <button type="button" id="drive-new" disabled class="wb drive-action">드라이브에 새로 저장</button>
   </div>
   <p id="drive-panel-message" class="drive-error" role="alert"></p>
-  <div id="drive-current" class="drive-current" hidden><span id="drive-current-name"></span><a id="drive-direct" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">Drive에서 보기</a></div>
+  <div id="drive-current" class="drive-current" hidden><span id="drive-current-name"></span><button type="button" id="drive-rename" class="wb drive-icon" title="Drive 파일 이름 바꾸기" aria-label="Drive 파일 이름 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></button><a id="drive-direct" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">Drive에서 보기</a></div>
   <h3>최근 파일</h3>
   <div id="drive-recent"></div>
-  <p class="drive-muted drive-privacy">MD Studio는 직접 선택하거나 이 앱에서 만든 Drive 파일에만 접근합니다.</p>
+  <div class="drive-privacy"><p class="drive-muted">MD Studio는 직접 선택하거나 이 앱에서 만든 Drive 파일에만 접근합니다.</p><nav class="drive-legal" aria-label="서비스 정책"><a href="/privacy/" target="_blank" rel="noopener">개인정보처리방침</a><a href="/terms/" target="_blank" rel="noopener">이용약관</a></nav></div>
 </section>
 <dialog id="drive-create" class="drive-dialog" aria-labelledby="drive-create-title">
   <form id="drive-create-form">
@@ -88,6 +90,15 @@
     <div class="drive-folder-actions"><button type="button" id="drive-folder-pick" class="wb drive-action">폴더 선택</button><button type="button" id="drive-folder-root" class="wb drive-action" hidden>내 드라이브로</button></div>
     <p id="drive-create-error" class="drive-error" role="alert"></p>
     <div class="drive-dialog-actions"><button type="submit" id="drive-create-submit" class="wb primary">저장</button></div>
+  </form>
+</dialog>
+<dialog id="drive-rename-dialog" class="drive-dialog" aria-labelledby="drive-rename-title">
+  <form id="drive-rename-form">
+    <div class="drive-heading"><h2 id="drive-rename-title">Drive 파일 이름 바꾸기</h2><button type="button" class="wb drive-icon" data-drive-close title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <label for="drive-rename-name">새 파일 이름</label>
+    <input id="drive-rename-name" type="text" maxlength="200" required autocomplete="off">
+    <p id="drive-rename-error" class="drive-error" role="alert"></p>
+    <div class="drive-dialog-actions"><button type="submit" id="drive-rename-submit" class="wb primary">이름 바꾸기</button></div>
   </form>
 </dialog>
 <dialog id="drive-conflict" class="drive-dialog" aria-labelledby="drive-conflict-title">

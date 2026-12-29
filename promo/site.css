@@ -203,3 +203,13 @@ dialog#lightbox img{max-height:84vh;width:auto}
  .hero-actions .btn{font-size:14px;padding:10px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+/* Policy pages and app description */
+.legal-content{width:min(800px,calc(100% - 40px));padding:48px 0 80px;line-height:1.8}
+.legal-content h2{font-size:23px;margin-top:36px;margin-bottom:12px}
+.legal-content .legal-date{color:var(--muted);font-size:14px}
+.legal-content ul{padding-left:22px}
+.legal-content li+li{margin-top:8px}
+.app-about>p:not(.eyebrow){max-width:760px;line-height:1.8;word-break:keep-all}
+.app-about h2{margin-bottom:16px}
+.app-about .hero-actions{margin-top:20px}
