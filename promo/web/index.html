@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>웹에서 바로 쓰기 · MD Studio</title>
-  <meta name="description" content="설치 없이 브라우저에서 바로 쓰는 MD Studio 웹 버전. 마크다운 파일을 열어 A4 문서로 보고, 간단히 고치고, 인쇄하거나 PDF로 저장하세요. 파일은 브라우저 밖으로 전송되지 않습니다.">
+  <meta name="description" content="설치 없이 브라우저에서 바로 쓰는 MD Studio 웹 버전. 마크다운 파일을 열어 A4 문서로 보고, 간단히 고치고, 인쇄하거나 PDF로 저장하세요. 파일은 브라우저에 보관되며, Google Drive에 직접 저장할 때만 Drive로 전송됩니다.">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/web/doc.css">
   <link rel="stylesheet" href="/web/web.css">
@@ -13,7 +13,9 @@
   <script src="/web/vendor/purify.min.js" defer></script>
   <script src="/web/render.js" defer></script>
   <script src="/web/pages.js" defer></script>
+  <script src="/web/config.js" defer></script>
   <script src="/web/app.js" defer></script>
+  <script src="/web/drive.js" defer></script>
 </head>
 <body class="web-app" data-mode="split">
 <!--HEADER-->
@@ -26,6 +28,11 @@
       <button type="button" id="btn-drafts" class="wb" aria-haspopup="dialog" aria-controls="drafts" title="저장된 초안 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2"/></svg><span>초안</span></button>
       <input type="file" id="file" accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" hidden>
     </div>
+    <div class="web-group drive-group">
+      <button type="button" id="btn-drive" class="wb" aria-expanded="false" aria-controls="drive-panel" title="Google Drive" aria-label="Google Drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z"/></svg><span>Drive</span><small id="drive-badge" hidden>설정 필요</small></button>
+      <button type="button" id="drive-save" class="wb drive-icon" title="Google Drive에 저장 (Ctrl+S)" aria-label="Google Drive에 저장" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg></button>
+      <button type="button" id="drive-state" class="wb drive-state" aria-live="polite" hidden>저장됨</button>
+    </div>
     <div class="web-doc" title="현재 문서"><span id="doc-name">새 문서</span></div>
     <div class="web-group web-modes" role="group" aria-label="편집 모드">
       <button type="button" class="wb toggle" id="btn-split" aria-label="분할 편집" aria-pressed="true" title="분할 편집"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span><span>분할 </span>편집</span></button>
@@ -36,6 +43,7 @@
       <button type="button" id="btn-print" class="wb primary" title="인쇄 / PDF 저장 (Ctrl+P)" aria-label="인쇄 / PDF 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span>인쇄 / PDF 저장</span></button>
     </div>
   </div>
+  <div id="drive-notice" class="drive-notice" role="status" hidden><span id="drive-message"></span><button type="button" id="drive-reconnect" class="wb drive-action" hidden>구글 다시 연결</button></div>
   <div class="web-tabs" role="tablist" aria-label="모바일 화면 전환">
     <button type="button" role="tab" id="tab-source" aria-controls="pane-source" aria-selected="true">원문</button>
     <button type="button" role="tab" id="tab-preview" aria-controls="pane-preview" aria-selected="false">미리 보기</button>
@@ -55,6 +63,37 @@
   </div>
   <p class="sr-only" id="live" role="status" aria-live="polite"></p>
 </main>
+<section id="drive-panel" class="drive-panel" aria-labelledby="drive-title" hidden>
+  <div class="drive-heading"><h2 id="drive-title">Google Drive <small>테스트</small></h2><button type="button" id="drive-close" class="wb drive-icon" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p id="drive-setup" class="drive-muted">설정 필요 · Google Drive 연결 정보가 아직 설정되지 않았습니다. 내 컴퓨터의 파일은 평소처럼 열고 저장할 수 있습니다.</p>
+  <div class="drive-account-row"><span id="drive-account">로그인하지 않음</span><button type="button" id="drive-logout" class="wb drive-icon" title="로그아웃" aria-label="Google 로그아웃" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
+  <button type="button" id="drive-login" class="wb drive-action">Google 로그인</button>
+  <div class="drive-actions">
+    <button type="button" id="drive-open" class="wb primary">구글 드라이브에서 열기</button>
+    <button type="button" id="drive-new" class="wb drive-action">드라이브에 새로 저장</button>
+  </div>
+  <p id="drive-panel-message" class="drive-error" role="alert"></p>
+  <div id="drive-current" class="drive-current" hidden><span id="drive-current-name"></span><a id="drive-direct" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">Drive에서 보기</a></div>
+  <h3>최근 파일</h3>
+  <div id="drive-recent"></div>
+  <p class="drive-muted drive-privacy">MD Studio는 직접 선택하거나 이 앱에서 만든 Drive 파일에만 접근합니다.</p>
+</section>
+<dialog id="drive-create" class="drive-dialog" aria-labelledby="drive-create-title">
+  <form id="drive-create-form">
+    <div class="drive-heading"><h2 id="drive-create-title">드라이브에 새로 저장</h2><button type="button" class="wb drive-icon" data-drive-close title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <label for="drive-file-name">파일 이름</label>
+    <input id="drive-file-name" type="text" maxlength="200" required autocomplete="off">
+    <div class="drive-folder"><span>저장 위치</span><strong id="drive-folder-name">내 드라이브</strong></div>
+    <div class="drive-folder-actions"><button type="button" id="drive-folder-pick" class="wb drive-action">폴더 선택</button><button type="button" id="drive-folder-root" class="wb drive-action" hidden>내 드라이브로</button></div>
+    <p id="drive-create-error" class="drive-error" role="alert"></p>
+    <div class="drive-dialog-actions"><button type="submit" id="drive-create-submit" class="wb primary">저장</button></div>
+  </form>
+</dialog>
+<dialog id="drive-conflict" class="drive-dialog" aria-labelledby="drive-conflict-title">
+  <div class="drive-heading"><h2 id="drive-conflict-title">Google Drive 파일 충돌</h2><button type="button" class="wb drive-icon" data-drive-close title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p id="drive-conflict-text"></p>
+  <div class="drive-dialog-actions"><button type="button" id="drive-reload" class="wb drive-action">드라이브 버전 다시 불러오기</button><button type="button" id="drive-overwrite" class="wb primary">덮어쓰기</button></div>
+</dialog>
 <dialog id="drafts" aria-labelledby="drafts-title">
   <form method="dialog"><h2 id="drafts-title">저장된 초안</h2><button class="wb" autofocus>닫기</button></form>
   <p>이 브라우저에만 저장됩니다. 초안을 선택하면 사본이 열립니다. 중요한 문서는 ‘MD 저장’으로 내려받으세요.</p>

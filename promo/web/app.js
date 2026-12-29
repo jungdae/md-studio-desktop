@@ -1,4 +1,4 @@
-// MD Studio web: minimal, client-side only. Files are read and saved in the browser and never uploaded.
+// MD Studio web: minimal, client-side only. Files stay in the browser unless the user chooses Google Drive.
 (() => {
   const $ = id => document.getElementById(id);
   const source = $('source'), paper = $('paper'), preview = $('pane-preview'), panes = document.querySelector('.web-panes');
@@ -13,6 +13,8 @@
   let saveTimer, renderTimer, openRequest = 0;
   let activeKey = '', revision = '', edited = false, pending = false;
   let copyOnEdit = false;
+  let generation = 0;
+  const notifyDrive = type => document.dispatchEvent(new Event(type));
 
   const cleaner = DOMPurify(window);
   cleaner.addHook('uponSanitizeAttribute', (_, attr) => {
@@ -77,6 +79,7 @@
       revision = record.revision;
       pending = copyOnEdit = false;
       remember();
+      notifyDrive('mds-local-saved');
       status.textContent = '브라우저에 자동 저장됨';
       status.removeAttribute('data-failed');
       return true;
@@ -101,6 +104,8 @@
     return confirm(message + '\n\n' + action);
   }
   function setText(text, name) {
+    notifyDrive('mds-before-switch');
+    ++generation;
     ++openRequest;
     activeKey = revision = '';
     pending = !!text || !!name;
@@ -115,6 +120,8 @@
   }
 
   function displayDraft(doc, copy) {
+    notifyDrive('mds-before-switch');
+    ++generation;
     ++openRequest;
     activeKey = doc.key;
     revision = doc.revision;
@@ -289,20 +296,20 @@
   $('btn-view').addEventListener('click', () => setMode('view'));
   $('tab-source').addEventListener('click', () => setTab('source'));
   $('tab-preview').addEventListener('click', () => setTab('preview'));
-  source.addEventListener('input', () => { scheduleRender(); scheduleSave(); });
+  source.addEventListener('input', () => { scheduleRender(); scheduleSave(); notifyDrive('mds-edit'); });
   document.addEventListener('keydown', e => {
     if (drafts.open || !(e.ctrlKey || e.metaKey) || e.altKey) return;
     const k = e.key.toLowerCase();
-    if (k === 's') { e.preventDefault(); downloadMd(); }
-    else if (k === 'o') { e.preventDefault(); $('file').click(); }
-    else if (k === 'n') { e.preventDefault(); newDoc(); }
+    if (k === 's') { e.preventDefault(); if (!window.mdsDrive?.saveShortcut()) downloadMd(); return; }
+    else if (k === 'o') { e.preventDefault(); if (!window.mdsDrive?.modalOpen()) $('file').click(); }
+    else if (k === 'n') { e.preventDefault(); if (!window.mdsDrive?.modalOpen()) newDoc(); }
   });
 
   let dragDepth = 0;
   window.addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { dragDepth++; $('drop-hint').hidden = false; } });
   window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('drop-hint').hidden = true; });
   window.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
-  window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('drop-hint').hidden = true; if (!drafts.open) openFile(e.dataTransfer?.files?.[0]); });
+  window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('drop-hint').hidden = true; if (!drafts.open && !window.mdsDrive?.modalOpen()) openFile(e.dataTransfer?.files?.[0]); });
 
   window.addEventListener('beforeprint', beforePrint);
   window.addEventListener('afterprint', afterPrint);
@@ -318,4 +325,17 @@
   document.fonts.ready.then(render);
   render();
   window.mdsWeb = { pages: () => pages.pages(), render };
+  window.mdsEditor = {
+    text: () => source.value,
+    name: () => fileName,
+    draftKey: () => activeKey,
+    edited: () => edited,
+    snapshot: () => ({ generation, request: openRequest, text: source.value }),
+    replace: setText,
+    rename(name) { setName(name); pending = true; save(); },
+    saveLocal: save,
+    preserve() { pending = true; return save(); },
+    confirmSwitch,
+    live
+  };
 })();

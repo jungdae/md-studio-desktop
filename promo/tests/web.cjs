@@ -10,7 +10,11 @@ const { once } = require('node:events')
 const { chromium } = require('playwright-core')
 
 const dist = path.resolve(__dirname, '../dist')
-const headers = require('../vercel.json').headers.find(rule => rule.source === '/(.*)').headers
+const rules = require('../vercel.json').headers
+const headers = [
+  ...rules.find(rule => rule.source === '/(.*)').headers,
+  ...rules.find(rule => rule.source === '/web/(.*)').headers
+]
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
   '.md': 'text/markdown; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml',

@@ -81,3 +81,61 @@ body[data-mode="split"] .pane-source{display:flex}
   .web-panes,.pane-preview{display:block!important;overflow:visible!important;padding:0!important;background:white!important;height:auto!important}
   #paper.ProseMirror{zoom:1!important;width:auto!important;margin:0!important;padding:0!important;min-height:0!important}
 }
+
+/* Google Drive (test) */
+.drive-group{gap:2px}
+#drive-badge{font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px;line-height:17px}
+#drive-badge[hidden]{display:none}
+.drive-panel,.drive-notice,.drive-dialog{font-size:14px}
+.drive-panel{position:fixed;z-index:30;top:116px;left:16px;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;box-sizing:border-box;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.drive-panel[hidden],.drive-notice[hidden]{display:none}
+.drive-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.drive-heading h2{margin:0;font-size:18px}
+.drive-heading h2 small{font-size:11px;font-weight:500;color:var(--muted);vertical-align:middle}
+.drive-panel h3{font-size:13px;margin:16px 0 6px;color:var(--muted)}
+.drive-account-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+#drive-account{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drive-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.drive-actions .wb{justify-content:center;text-align:center;white-space:normal;min-height:42px}
+#drive-login{width:100%;justify-content:center}
+#drive-login[hidden],.drive-group [hidden]{display:none!important}
+.drive-action{border-color:var(--line);justify-content:center}
+.drive-panel .wb:disabled,.drive-dialog .wb:disabled,.drive-group .wb:disabled{opacity:.5;cursor:not-allowed}
+.drive-icon{justify-content:center;padding:7px}
+.drive-state{font-size:12px;padding:5px 7px;color:var(--accent)}
+.drive-state[data-state="오류"],.drive-error{color:#b3261e}
+.drive-notice{flex:none;display:flex;align-items:center;gap:10px;padding:5px 16px;border-bottom:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px}
+#drive-message{flex:1}
+.drive-recent-row{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
+.drive-recent-open{flex:1;display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.drive-muted{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0}
+.drive-privacy{border-top:1px solid var(--line);padding-top:10px;margin:10px 0 0}
+.drive-current{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding:8px;background:var(--soft);border-radius:8px}
+.drive-current[hidden]{display:none}
+#drive-current-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drive-current a{flex:none;font-size:13px}
+.drive-error{margin:8px 0 0;white-space:normal}
+.drive-error:empty{display:none}
+.drive-dialog{width:min(440px,94vw);box-sizing:border-box;max-height:85dvh;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.drive-dialog::backdrop{background:#13282877}
+.drive-dialog p{line-height:1.6;color:var(--muted)}
+.drive-dialog .drive-error{color:#b3261e}
+.drive-dialog label{display:block;margin:14px 0 6px}
+#drive-file-name{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.drive-folder{display:flex;justify-content:space-between;gap:10px;margin:16px 0 8px}
+.drive-folder strong{overflow:hidden;text-overflow:ellipsis}
+.drive-folder-actions,.drive-dialog-actions{display:flex;flex-wrap:wrap;gap:8px}
+.drive-dialog-actions{justify-content:flex-end;margin-top:18px}
+@media(prefers-color-scheme:dark){.drive-state[data-state="오류"],.drive-error,.drive-dialog .drive-error{color:#ffb4ab}}
+@media(max-width:760px){
+ .drive-panel{top:auto;bottom:48px;left:8px;right:8px;width:auto;max-height:75dvh}
+ .web-bar .drive-group .wb svg{display:block}
+ #btn-drive span{display:inline}
+ .drive-state{display:inline-flex}
+ .drive-notice{padding:5px 10px;flex-wrap:wrap;gap:3px}
+ #drive-file-name{font-size:16px}
+}
+@media print{.web-app .drive-panel,.web-app .drive-notice{display:none!important}}
+
+.drive-panel [hidden],.drive-dialog [hidden],.drive-group [hidden],.drive-notice [hidden]{display:none!important}
+.drive-panel,.drive-dialog{word-break:keep-all;overflow-wrap:anywhere}

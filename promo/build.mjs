@@ -1,6 +1,7 @@
 import {readFileSync, writeFileSync, mkdirSync, copyFileSync} from 'node:fs'
 import {assetUrl,versionPage} from './versions.mjs'
 import {fileURLToPath} from 'node:url'
+import {runInNewContext} from 'node:vm'
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const read=path=>readFileSync(path,'utf8')
@@ -19,7 +20,21 @@ for(const name of ['site.css','site.js'])copyFileSync(name,'dist/'+name)
 mkdirSync('dist/samples',{recursive:true})
 copyFileSync('samples/md-studio-sample.md','dist/samples/md-studio-sample.md')
 copyFileSync('samples/md-studio-desktop-vibe-prompt.md','dist/samples/md-studio-desktop-vibe-prompt.md')
-for(const name of ['web.css','doc.css','app.js','render.js','pages.js'])copyFileSync('web/'+name,'dist/web/'+name)
+for(const name of ['web.css','doc.css','app.js','render.js','pages.js','drive.js'])copyFileSync('web/'+name,'dist/web/'+name)
+{
+  const context={window:{}};
+  runInNewContext(read('web/config.js'),context,{timeout:1000});
+  const base=context.window.MDS_GOOGLE_CONFIG||{};
+  const config={
+    clientId:String(process.env.MD_STUDIO_GOOGLE_CLIENT_ID||base.clientId||'').trim(),
+    apiKey:String(process.env.MD_STUDIO_GOOGLE_API_KEY||base.apiKey||'').trim(),
+    appId:String(process.env.MD_STUDIO_GOOGLE_APP_ID||base.appId||'').trim()
+  };
+  if(config.clientId&&!/^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(config.clientId))throw Error('Invalid Google OAuth client ID');
+  if(config.apiKey&&!/^[A-Za-z0-9_-]+$/.test(config.apiKey))throw Error('Invalid Google API key');
+  if(config.appId&&!/^\d+$/.test(config.appId))throw Error('Invalid Google Cloud project number');
+  writeFileSync('dist/web/config.js','window.MDS_GOOGLE_CONFIG = '+JSON.stringify(config)+';\n');
+}
 for(const name of ['markdown-it.umd.min.js','purify.min.js'])copyFileSync('web/vendor/'+name,'dist/web/vendor/'+name)
 for(const name of ['markdown-it-LICENSE.txt','dompurify-LICENSE.txt'])copyFileSync('web/vendor/'+name,'dist/web/vendor/'+name)
 writeFileSync('dist/download/'+file+'.sha256',sha256+'  '+file+'\n')
